@@ -1,0 +1,13 @@
+{
+ "app": "fbautopost",
+ "version": "5.16.1",
+ "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.16.1.zip",
+ "sha256": "fd6493be7f3810f7851084472e613a9ff3351ecd4439d50319ada0aeeb42fc9a",
+ "size": 460006,
+ "published": "2026-12-21",
+ "changelog": [
+  "Tự cập nhật qua capnhat.hoangphucmedia.com",
+  "Tăng tiếp cận miễn phí, video vào nhóm, phân loại nhóm"
+ ],
+ "sig": "99ce316a522b7cf0d42b0f33fe355fcf981d6be29253c8c3940454daaa18130d3933166c618865891e51c0f060e25d6bf68acf4cf5676b56a4e972f90c2b6b06"
+}
