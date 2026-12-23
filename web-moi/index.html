@@ -192,6 +192,8 @@ section.light .box h3{color:#0b1633}
 .marq{background:linear-gradient(90deg,#0b2f8f,#1446c8,#0b2f8f)}
 .marq span{color:#fff;opacity:1}
 .feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 20px}.feats div{border:1px solid #ffffff1f;background:#ffffff0a;border-radius:14px;padding:12px 14px;font-size:14px;color:var(--dim)}.feats b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px}@media(max-width:760px){.feats{grid-template-columns:1fr}}
+.pst{display:flex;align-items:center;gap:12px;margin-top:18px;max-width:260px;padding:8px;border-radius:14px;border:1px solid #ffffff24;background:#ffffff0d;font-weight:700;color:var(--c)}.pst img{width:64px;height:112px;object-fit:cover;border-radius:8px}.pst:hover{border-color:#f0b54580}
+.phone{position:relative}.phone>img{position:absolute;inset:0}
 /* Hiện dần khi cuộn */
 .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
@@ -285,9 +287,9 @@ section.light .box h3{color:#0b1633}
 /* NỘI DUNG WEB — sửa ở đây */
 const DATA={
 apps:[
-{id:'ads',name:'FB Auto Post',tag:'Facebook · Quảng cáo',logo:'media/lfb.png',vid:'fb',price:'',
+{id:'ads',name:'FB Auto Post',tag:'Facebook · Quảng cáo',logo:'media/lfb.png',vid:'fb516',sound:1,price:'',
  desc:'Tự động đăng bài và quản lý quảng cáo Facebook.',
- info:'Đăng bài lên nhiều nhóm, Trang và trang cá nhân theo lịch hẹn. Trợ lý AI soạn chiến dịch quảng cáo từ một câu lệnh tiếng Việt và luôn để ở trạng thái tạm dừng, chờ quý khách phê duyệt trước khi chi ngân sách. Kèm bộ công cụ tăng tiếp cận tự nhiên: trực bình luận, nhân bản bài hiệu quả, đăng vào khung giờ vàng.',
+ info:'Đăng bài lên nhiều nhóm, Trang và trang cá nhân theo lịch hẹn. Trợ lý AI soạn chiến dịch quảng cáo từ một câu lệnh tiếng Việt và luôn để ở trạng thái tạm dừng, chờ quý khách phê duyệt trước khi chi ngân sách. Bản mới bổ sung bộ công cụ tăng tiếp cận tự nhiên: tự trực bình luận theo mẫu, tự ẩn bình luận có số điện thoại, tìm và nhân bản bài nhiều lượt xem, giờ vàng tự động. Đăng được video vào nhóm và tự phân loại nhóm.',
  pain:'Đăng bài từng nhóm, tạo từng chiến dịch bằng tay',gain:'Soạn một lần, đăng theo lịch, nhận báo cáo trên điện thoại',
  steps:['Chọn nội dung và nhóm cần đăng','Thiết lập lịch đăng','Nhập mục tiêu và ngân sách quảng cáo','Duyệt chiến dịch trước khi chạy'],note:''},
 {id:'news',name:'Tin Nóng Video',tag:'Video tin tức',logo:'media/ltin.png',vid:'tin',price:'',
@@ -305,7 +307,7 @@ apps:[
  info:'Từ kịch bản hoặc ảnh sản phẩm, AI tạo cảnh và ghép thành video hoàn chỉnh. Quý khách có thể cung cấp video mẫu để AI dựng theo đúng phong cách mong muốn.',
  pain:'Xếp cảnh và cắt ghép từng đoạn',gain:'Cung cấp ảnh và ý tưởng, nhận video hoàn chỉnh',
  steps:['Đưa ảnh sản phẩm hoặc kịch bản','Chọn phong cách video','AI tạo và ghép cảnh','Xem lại và tải về'],note:''},
-{id:'zalo',name:'Zalo Pro',tag:'Zalo · Khách hàng',g:['#1d5fe0','<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>'],img:'zalo',price:'',
+{id:'zalo',name:'HP Auto Zalo',tag:'Zalo · Khách hàng',g:['#1d5fe0','<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>'],img:'hpzalo',poster:'hpzalo-poster',price:'',
  desc:'Quản lý nhiều tài khoản Zalo, nhắn tin và kết bạn tự động.',
  info:'Phần mềm chạy trên máy tính của quý khách, quản lý nhiều tài khoản Zalo cùng lúc, xây dựng tệp khách hàng từ bạn bè và nhóm, gửi tin nhắn cá nhân hóa theo lịch an toàn và tự trả lời khi khách nhắn lại.',
  feats:[['Nhiều tài khoản','Đăng nhập bằng mã QR, lưu phiên, kết nối lại chỉ một chạm.'],
@@ -316,7 +318,7 @@ apps:[
   ['Tự trả lời và báo cáo','Trả lời theo từ khóa khi khách nhắn lại. Nhật ký từng tin, lỗi và cảnh báo. Biểu đồ 7 ngày và tình trạng từng tài khoản.'],
   ['Bảo mật dữ liệu','Chạy trên máy của quý khách, dữ liệu không rời máy, đóng gói sẵn không cần cài thêm. Cập nhật bằng file, giữ nguyên dữ liệu tài khoản.']],
  pain:'Nhắn từng khách, kết bạn từng người, dễ bỏ sót',gain:'Lên danh sách một lần, phần mềm gửi theo lịch và tự trả lời',
- steps:['Quét mã QR đăng nhập các tài khoản Zalo','Lấy tệp khách từ bạn bè, nhóm hoặc danh sách số','Soạn nội dung có xoay chữ và tên khách','Bật chiến dịch, theo dõi nhật ký và báo cáo'],note:'Phần mềm do Hoàng Phúc Media phát triển, không phải sản phẩm của Zalo hay VNG.'}],
+ steps:['Quét mã QR đăng nhập các tài khoản Zalo','Lấy tệp khách từ bạn bè, nhóm hoặc danh sách số','Soạn nội dung có xoay chữ và tên khách','Bật chiến dịch, theo dõi nhật ký và báo cáo'],note:'Phần mềm của Hoàng Phúc Media'}],
 faq:[
 ['Tôi chưa rành công nghệ, có dùng được không?','Hoàn toàn được. Quý khách có thể đặt lịch xem trình diễn trước khi quyết định. Khi bắt đầu, đội ngũ kỹ thuật hướng dẫn cài đặt và thực hiện cùng quý khách những thao tác đầu tiên.'],
 ['Bản quyền dùng được bao lâu?','Mỗi bản quyền cấp một tài khoản cho phần mềm đã chọn trong 12 tháng kể từ khi kích hoạt. Khi hết hạn, quý khách liên hệ để gia hạn thêm một năm.'],
@@ -333,7 +335,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'
 const ic=a=>a.logo?`<img class="ic" src="${a.logo}" alt="" loading="lazy">`:`<svg class="ic" viewBox="-5 -5 34 34" aria-hidden="true"><path fill="${a.g[0]}" d="M-5-5h34v34H-5z"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${a.g[1]}</g></svg>`;
 $('#cards').innerHTML=DATA.apps.map(a=>`<a class="card" href="#app-${a.id}">${ic(a)}<span class="tag">${esc(a.tag)}</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p><span class="more">Xem chi tiết →</span></a>`).join('');
 $('#chi-tiet').innerHTML='<div class="lab">Chi tiết từng phần mềm</div><h2>Tính năng và hiệu quả</h2>'+DATA.apps.map((a,i)=>`<article class="prod ${i%2?'r':''}" id="app-${a.id}">
-<div class="media">${a.vid?`<div class="phone"><video src="media/${a.vid}.mp4" poster="media/${a.vid}.jpg" controls muted playsinline preload="none"></video></div>`:a.img?`<div class="phone"><img src="media/${a.img}.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>`:`<div class="noimg" style="--g:${a.g[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${a.g[1]}</svg></div>`}</div>
+<div class="media">${a.vid?`<div class="phone"><video src="media/${a.vid}.mp4" poster="media/${a.vid}.jpg" controls ${a.sound?'':'muted'} playsinline preload="none"></video></div>`:a.img?`<div class="phone"><img src="media/${a.img}.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>${a.poster?`<a class="pst" href="media/${a.poster}.jpg" target="_blank" rel="noopener"><img src="media/${a.poster}.jpg" alt="Áp phích ${esc(a.name)}" loading="lazy"><span>Xem áp phích</span></a>`:''}`:`<div class="noimg" style="--g:${a.g[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${a.g[1]}</svg></div>`}</div>
 <div><span class="tag">${esc(a.tag)}</span><h3>${esc(a.name)}</h3><p class="desc">${esc(a.info)}</p>
 <div class="vs"><div class="a"><small>Cách làm truyền thống</small>${esc(a.pain)}</div><div class="b"><small>Với ${esc(a.name)}</small>${esc(a.gain)}</div></div>
 ${a.feats?`<div class="feats">${a.feats.map(f=>`<div><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join('')}</div>`:''}<ol class="steps">${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
