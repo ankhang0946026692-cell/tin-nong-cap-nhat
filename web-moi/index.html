@@ -25,15 +25,22 @@ nav{display:flex;gap:26px;font-size:15px;color:var(--dim)}nav a:hover{color:var(
 .btn{background:var(--c);color:var(--on)}.btn:hover{filter:brightness(1.08)}.b2{background:#1d2b27;color:var(--ink);border:1px solid var(--line)}.b2:hover{border-color:#4d635b}
 .sm{min-height:42px;padding:8px 16px;font-size:15px}
 section{padding:88px 0}section.alt{background:var(--bg2);border-block:1px solid var(--line)}
-.hero{padding:84px 0 72px;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:-30% -10% auto auto;width:620px;height:620px;background:radial-gradient(closest-side,#f0b54522,transparent);pointer-events:none}
-.hero .g{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-.hero h1 span{color:var(--c)}.hero p.big{font-size:19px;color:var(--dim);max-width:34em;margin:22px 0 30px}
+.hero{position:relative;isolation:isolate;overflow:hidden;min-height:min(86vh,760px);display:flex;align-items:center;padding:72px 0 80px;background:#031334}
+.hero:before{content:"";position:absolute;inset:0;z-index:-2;background:url(media/hero.jpg) 70% center/cover no-repeat;animation:zoom 22s ease-in-out infinite alternate;transform-origin:70% 60%}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#020b22f2 0%,#020b22cc 38%,#020b2233 68%,transparent),linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.07) translateX(-1%)}}
+.hero .g{max-width:720px}
+.glow{display:inline-block;font-weight:800;letter-spacing:.04em;color:#fff6dc;background:linear-gradient(100deg,#f0b545 0%,#fff3c4 22%,#f0b545 40%,#ffd77a 60%,#f0b545 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 5s linear infinite,pulse 2.8s ease-in-out infinite;filter:drop-shadow(0 0 10px #f0b54599) drop-shadow(0 0 26px #f0b54566)}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes pulse{50%{filter:drop-shadow(0 0 16px #ffd77acc) drop-shadow(0 0 42px #f0b54599)}}
+.brand{font-size:clamp(40px,6.2vw,86px);line-height:1.05;margin-bottom:8px;white-space:nowrap}
+.hero h1{font-size:clamp(30px,4.2vw,52px);color:var(--ink)}
+.hero p.big{font-size:19px;color:#d6dff0;max-width:32em;margin:20px 0 30px}
 .acts{display:flex;gap:12px;flex-wrap:wrap}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:38px;max-width:560px}.facts div{border:1px solid var(--line);border-radius:14px;padding:14px}.facts b{display:block;font-size:22px;color:var(--c)}.facts small{color:var(--dim);font-size:13px}
-.phones{display:flex;gap:16px;justify-content:center}
-.phone{width:46%;max-width:230px;aspect-ratio:9/16;border-radius:26px;overflow:hidden;box-shadow:0 0 0 7px #1f2d29,0 30px 60px #0008;background:#000}.phone:nth-child(2){margin-top:48px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:38px;max-width:560px}.facts div{border:1px solid #ffffff2a;background:#0a1a3a80;backdrop-filter:blur(6px);border-radius:14px;padding:14px}.facts b{display:block;font-size:22px;color:var(--c)}.facts small{color:#c8d3e6;font-size:13px}
+.phone{width:46%;max-width:230px;aspect-ratio:9/16;border-radius:26px;overflow:hidden;box-shadow:0 0 0 7px #1f2d29,0 30px 60px #0008;background:#000}
 .phone video{width:100%;height:100%;object-fit:cover;display:block}
+.logo .glow{font-size:17px;letter-spacing:.02em}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:12px;transition:.2s}.card:hover{border-color:#4d635b;transform:translateY(-3px)}
 .ic{width:56px;height:56px;border-radius:14px;display:block}
@@ -71,31 +78,26 @@ footer{padding:44px 0 44px;border-top:1px solid var(--line);color:var(--dim);fon
 .dock a{min-height:46px;padding:0 16px;font-size:15px;white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#f6f1e4;color:#111;padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;max-width:92vw;text-align:center}#toast:empty{display:none}
 @media(max-width:980px){.grid4{grid-template-columns:repeat(2,1fr)}.hero .g,.price,.contact{grid-template-columns:1fr}.faq{grid-template-columns:1fr}.fg{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.dock{display:flex}nav{display:none}section{padding:64px 0}.hero{padding:48px 0 56px}.prod,.prod.r{grid-template-columns:1fr;gap:24px}.prod.r .media{order:0}.prod .media{max-width:220px}.vs{grid-template-columns:1fr}.facts{grid-template-columns:repeat(3,1fr)}.facts b{font-size:18px}}
+@media(max-width:760px){.dock{display:flex}nav{display:none}section{padding:64px 0}.hero{padding:0 0 48px;min-height:0;flex-direction:column;align-items:stretch}.hero:before{position:relative;display:block;height:62vw;background-image:url(media/hero-m.jpg);background-position:80% center;animation-duration:16s}.hero:after{background:linear-gradient(180deg,transparent 20%,#031334 58vw,var(--bg) 100%)}.hero .g{margin-top:-14vw}.prod,.prod.r{grid-template-columns:1fr;gap:24px}.prod.r .media{order:0}.prod .media{max-width:220px}.vs{grid-template-columns:1fr}.facts{grid-template-columns:repeat(3,1fr)}.facts b{font-size:18px}}
 @media(max-width:520px){footer{padding-bottom:110px}.dock a{padding:0 12px}.grid4{grid-template-columns:1fr}.row2{grid-template-columns:1fr}.fg{grid-template-columns:1fr}.bar .btn{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style></head>
 <body>
 <header><div class="wrap bar">
-<a class="logo" href="#top"><img src="media/icon-192.png" alt=""><span>HOÀNG PHÚC<small>MEDIA</small></span></a>
+<a class="logo" href="#top"><img src="media/icon-192.png" alt=""><span><span class="glow">HOÀNG PHÚC</span><small>MEDIA</small></span></a>
 <nav><a href="#phan-mem">Phần mềm</a><a href="#bang-gia">Bảng giá</a><a href="#hoi-dap">Hỏi đáp</a><a href="#lien-he">Liên hệ</a></nav>
 <a class="btn sm" href="tel:0946026692">Gọi tư vấn 094.602.6692</a>
 </div></header>
 
 <main id="top">
-<section class="hero"><div class="wrap g">
-<div>
+<section class="hero"><div class="wrap"><div class="g">
 <div class="lab">Phần mềm AI cho người bán hàng Việt</div>
-<h1>Tự động hóa AI,<br><span>bứt phá doanh thu</span></h1>
+<div class="brand glow">HOÀNG PHÚC</div>
+<h1>Tự động hóa AI, bứt phá doanh thu</h1>
 <p class="big">Tự động đăng bài, chạy quảng cáo, làm video tin tức và livestream bằng AI. Trả một lần cho 12 tháng, cập nhật và hỗ trợ miễn phí.</p>
 <div class="acts"><a class="btn" href="#phan-mem">Xem phần mềm</a><a class="b2" href="https://zalo.me/0946026692" target="_blank" rel="noopener">Nhắn Zalo tư vấn</a></div>
 <div class="facts"><div><b>4</b><small>phần mềm</small></div><div><b>12 tháng</b><small>mỗi lần kích hoạt</small></div><div><b>0 đồng</b><small>phí cập nhật</small></div></div>
-</div>
-<div class="phones" aria-hidden="true">
-<div class="phone"><video src="media/fb.mp4" poster="media/fb.jpg" muted autoplay loop playsinline preload="metadata"></video></div>
-<div class="phone"><video src="media/tin.mp4" poster="media/tin.jpg" muted autoplay loop playsinline preload="metadata"></video></div>
-</div>
-</div></section>
+</div></div></section>
 
 <section class="alt" id="phan-mem"><div class="wrap">
 <div class="lab">Hệ sinh thái phần mềm</div>
