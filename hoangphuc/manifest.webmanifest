@@ -1,0 +1,39 @@
+{
+ "name": "Hoàng Phúc Media",
+ "short_name": "Hoàng Phúc",
+ "description": "Thiết kế phần mềm và giải pháp tự động hóa cho cá nhân và doanh nghiệp. Hotline, Zalo: 094.602.6692",
+ "lang": "vi",
+ "id": "/hoangphuc/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0b1413",
+ "theme_color": "#0b1413",
+ "icons": [
+  {
+   "src": "media/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "media/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "media/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "media/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
