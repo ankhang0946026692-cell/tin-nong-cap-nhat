@@ -12,7 +12,7 @@ const MAX_ANH = 15, MAX_VIDEO = 3, MAX_MB = 50;
 const HOSO = {
   ten: 'Hoàng Linh', dt: '0859413333', zalo: '0888360404', anh: '',
   cau: 'Nhà đất đang bán, có hình ảnh, video và giá từng căn. Hẹn xem trực tiếp.',
-  gioiThieu: 'Hoàng Linh trân trọng giới thiệu đến quý khách những bất động sản đang được chào bán. Mỗi sản phẩm đều có hình ảnh, video, giá bán và tình trạng pháp lý để quý khách tham khảo trước.\n\nKhi quan tâm đến một sản phẩm, quý khách đặt lịch xem ngay trong ứng dụng, gọi điện hoặc nhắn Zalo. Hoàng Linh trực tiếp dẫn quý khách đi xem, cung cấp hồ sơ và trao đổi về giá, thủ tục để quý khách có đủ thông tin trước khi quyết định.',
+  gioiThieu: 'Hoàng Linh trân trọng giới thiệu đến quý khách những bất động sản đang được chào bán. Mỗi sản phẩm đều có hình ảnh hoặc video, giá bán và tình trạng pháp lý để quý khách tham khảo trước.\n\nKhi quan tâm đến một sản phẩm, quý khách đặt lịch xem ngay trong ứng dụng, gọi điện hoặc nhắn Zalo. Hoàng Linh trực tiếp dẫn quý khách đi xem, cung cấp hồ sơ và trao đổi về giá, thủ tục để quý khách có đủ thông tin trước khi quyết định.',
   khuVuc: '', congTy: '', chungChi: ''
 };
 const BUOC = ['Tiếp nhận nhu cầu và ngân sách của quý khách', 'Giới thiệu các bất động sản phù hợp', 'Sắp xếp lịch xem trực tiếp', 'Cung cấp hồ sơ pháp lý để quý khách kiểm tra', 'Trao đổi giá, thống nhất thủ tục đặt cọc và công chứng'];
