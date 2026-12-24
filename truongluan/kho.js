@@ -66,7 +66,7 @@ const Kho = (() => {
     if (!phien) return may.key;
     if (phien.het - Date.now() < 60000) {
       dangLamMoi ??= xin('refresh_token', {refresh_token: phien.rt}).finally(() => dangLamMoi = null);
-      try { await dangLamMoi; } catch (e) { if (e.st >= 400 && e.st < 500) { bo(); throw loi('Phiên đăng nhập đã hết, vui lòng đăng nhập lại', 401); } throw e; }
+      try { await dangLamMoi; } catch (e) { if ([400, 401, 403].includes(e.st)) { bo(); throw loi('Phiên đăng nhập đã hết, vui lòng đăng nhập lại', 401); } throw e; }
     }
     return phien.at;
   };
