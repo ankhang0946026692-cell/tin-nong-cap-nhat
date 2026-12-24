@@ -10,7 +10,7 @@ const GIA = [['', 'Mọi mức giá'], ['0-2000', 'Dưới 2 tỷ'], ['2000-4000
 const MAX_ANH = 15, MAX_VIDEO = 3, MAX_MB = 50;
 
 const HOSO = {
-  ten: 'Hoàng Linh', dt: '0859413333', zalo: '0888360404', anh: '',
+  ten: 'Hoàng Linh', dt: '0859413333', zalo: '0859413333', anh: '',
   cau: 'Nhà đất đang bán, có hình ảnh, video và giá từng căn. Hẹn xem trực tiếp.',
   gioiThieu: 'Hoàng Linh trân trọng giới thiệu đến quý khách những bất động sản đang được chào bán. Mỗi sản phẩm đều có hình ảnh hoặc video, giá bán và tình trạng pháp lý để quý khách tham khảo trước.\n\nKhi quan tâm đến một sản phẩm, quý khách đặt lịch xem ngay trong ứng dụng, gọi điện hoặc nhắn Zalo. Hoàng Linh trực tiếp dẫn quý khách đi xem, cung cấp hồ sơ và trao đổi về giá, thủ tục để quý khách có đủ thông tin trước khi quyết định.',
   khuVuc: '', congTy: '', chungChi: ''
@@ -46,7 +46,7 @@ const soanLoi = p => {
     `${hoa(H.ten)} trân trọng giới thiệu đến quý khách ${dau} tại ${p.khu.trim()}${kt ? ', ' + kt : ''}.`,
     [kc && `Kết cấu gồm ${kc}.`, cham(hoa(vt)), cham(kn((p.noiBat || '').trim(), 'Điểm nổi bật: ', ''))].filter(Boolean).join(' '),
     [cham(kn(p.phapLy, 'Pháp lý: ')), p.gia ? `Giá chào bán: ${tien(p.gia)}.` : ''].filter(Boolean).join(' '),
-    `Quý khách quan tâm vui lòng liên hệ ${H.ten} theo số ${so3(H.dt)} hoặc Zalo ${so3(H.zalo)} để được cung cấp hồ sơ và sắp xếp lịch xem trực tiếp.`
+    `Quý khách quan tâm vui lòng liên hệ ${H.ten} ${H.zalo == H.dt ? `qua điện thoại hoặc Zalo ${so3(H.dt)}` : `theo số ${so3(H.dt)} hoặc Zalo ${so3(H.zalo)}`} để được cung cấp hồ sơ và sắp xếp lịch xem trực tiếp.`
   ].filter(Boolean).join('\n\n');
 };
 const so3 = d => { const s = String(d).replace(/\D/g, ''); return s.length == 10 ? s.replace(/(\d{4})(\d{3})(\d{3})/, '$1.$2.$3') : d; };
@@ -87,7 +87,7 @@ const nav = () => {
 const bia = p => { const a = p.tep.find(m => m.l == 'anh') || p.tep.find(m => m.s), u = a && Kho.dia(a.s || a.u); return u ? `<img src="${esc(u)}" alt="${esc(p.ten)}" loading="lazy">` : ve(p); };
 const mo2 = p => [kn(p.dt && so(p.dt), '', ' m²'), kn(p.pn, '', ' phòng ngủ'), p.phapLy].filter(Boolean).join(', ');
 const the = p => `<button type="button" class="can" data-a="xem" data-v="${p.id}"><span class="kh">${bia(p)}<span class="nhan">${p.tt != 'ban' ? `<b>${TT[p.tt]}</b>` : ''}${p.tep.some(m => m.l == 'video') || p.link ? '<b>Có video</b>' : ''}${p.viDu ? '<b>Ví dụ</b>' : ''}</span></span><span class="gia">${tien(p.gia)}</span><span class="ten">${esc(p.ten)}</span><small>${esc(mo2(p))}<br>${esc(p.khu)}</small></button>`;
-const danhThiep = () => `<div class="the">${H.zalo == HOSO.zalo ? '<img src="media/qr.svg" alt="Mã QR mở Zalo Hoàng Linh">' : svg(I.chat)}<div><small>Điện thoại</small><b>${so3(H.dt)}</b><small>Zalo</small><b>${so3(H.zalo)}</b><p>Quét mã để trò chuyện qua Zalo.</p></div></div>`;
+const danhThiep = () => `<div class="the">${H.zalo == HOSO.zalo ? '<img src="media/qr.svg" alt="Mã QR mở Zalo Hoàng Linh">' : svg(I.chat)}<div>${H.zalo == H.dt ? `<small>Điện thoại và Zalo</small><b>${so3(H.dt)}</b>` : `<small>Điện thoại</small><b>${so3(H.dt)}</b><small>Zalo</small><b>${so3(H.zalo)}</b>`}<p>Quét mã để trò chuyện qua Zalo.</p></div></div>`;
 const con = () => NHA.filter(p => p.tt == 'ban' || p.tt == 'coc');
 const loc = () => { const [a, b] = (F.gia || '0-1e12').split('-').map(Number); return con().filter(p => (!F.loai || p.loai == F.loai) && (!F.khu || p.khu == F.khu) && p.gia >= a && p.gia < b); };
 const chon = (k, t, ds) => `<label>${t}<select id="F-${k}" data-f="${k}">${ds.map(([v, n]) => `<option value="${esc(v)}" ${v == F[k] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
