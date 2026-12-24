@@ -88,6 +88,7 @@ const bia = p => { const a = p.tep.find(m => m.l == 'anh') || p.tep.find(m => m.
 const mo2 = p => [kn(p.dt && so(p.dt), '', ' m²'), kn(p.pn, '', ' phòng ngủ'), p.phapLy].filter(Boolean).join(', ');
 const the = p => `<button type="button" class="can" data-a="xem" data-v="${p.id}"><span class="kh">${bia(p)}<span class="nhan">${p.tt != 'ban' ? `<b>${TT[p.tt]}</b>` : ''}${p.tep.some(m => m.l == 'video') || p.link ? '<b>Có video</b>' : ''}${p.viDu ? '<b>Ví dụ</b>' : ''}</span></span><span class="gia">${tien(p.gia)}</span><span class="ten">${esc(p.ten)}</span><small>${esc(mo2(p))}<br>${esc(p.khu)}</small></button>`;
 const danhThiep = () => `<div class="the">${H.dt == HOSO.dt ? '<img src="media/qr.svg" alt="Mã QR mở Zalo Trương Luân">' : svg(I.chat)}<div><b>${so3(H.dt)}</b><p>Điện thoại và Zalo. Quét mã để trò chuyện với ${esc(H.ten)}.</p></div></div>`;
+const nutChu = () => `<a class="b2" href="#ql">${svg(I.ql)}${Kho.vao() ? 'Quản lý sản phẩm' : 'Chủ app đăng nhập'}</a>`;
 const con = () => NHA.filter(p => p.tt == 'ban' || p.tt == 'coc');
 const loc = () => { const [a, b] = (F.gia || '0-1e12').split('-').map(Number); return con().filter(p => (!F.loai || p.loai == F.loai) && (!F.khu || p.khu == F.khu) && p.gia >= a && p.gia < b); };
 const chon = (k, t, ds) => `<label>${t}<select id="F-${k}" data-f="${k}">${ds.map(([v, n]) => `<option value="${esc(v)}" ${v == F[k] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
@@ -103,7 +104,7 @@ const M = {
   '': () => {
     const loai = [...new Set(con().map(p => p.loai))], khu = [...new Set(con().map(p => p.khu))].sort((a, b) => a.localeCompare(b, 'vi')), ban = NHA.filter(p => p.tt == 'xong');
     return `${thuNghiem()}<div class="v"><div class="hero"><img src="${esc(anhMat())}" alt="${esc(H.ten)}"><h1>${esc(H.ten)}</h1><p>${esc(H.cau)}</p><div class="hai">${goi(so3(H.dt))}${nhanZalo()}</div></div>
-    <div class="pad"><h2>Bất động sản đang bán</h2>${loai.length > 1 ? chips('loai', [['', 'Tất cả'], ...loai], F.loai) : ''}${con().length > 1 ? `<div class="hai">${chon('khu', 'Khu vực', [['', 'Mọi khu vực'], ...khu.map(k => [k, k])])}${chon('gia', 'Mức giá', GIA)}</div>` : ''}<div id="ds">${DSnha()}</div>
+    <div class="pad">${Kho.that && Kho.vao() ? nut('moi', svg(I.them) + 'Đăng sản phẩm mới') : ''}<h2>Bất động sản đang bán</h2>${loai.length > 1 ? chips('loai', [['', 'Tất cả'], ...loai], F.loai) : ''}${con().length > 1 ? `<div class="hai">${chon('khu', 'Khu vực', [['', 'Mọi khu vực'], ...khu.map(k => [k, k])])}${chon('gia', 'Mức giá', GIA)}</div>` : ''}<div id="ds">${DSnha()}</div>
     ${ban.length ? `<h2>Đã bán</h2><div>${ban.map(p => `<div class="muc row">${bia(p)}<div class="g"><h3>${esc(p.ten)}</h3><small>${esc(p.khu)}</small></div></div>`).join('')}</div>` : ''}
     <h2>Quy trình làm việc</h2><ol>${BUOC.map(b => `<li>${b}</li>`).join('')}</ol>${danhThiep()}</div></div>${nav()}`;
   },
@@ -129,6 +130,7 @@ const M = {
   'lien-he': () => `${thuNghiem()}<div class="v"><div class="hero thap"><img src="${esc(anhMat())}" alt="${esc(H.ten)}"><h1>${esc(H.ten)}</h1><div class="hai">${goi(so3(H.dt))}${nhanZalo()}</div></div><div class="pad">${danhThiep()}<h2>Giới thiệu</h2><p class="loi">${esc(H.gioiThieu)}</p>
     ${H.khuVuc || H.congTy || H.chungChi ? `<dl>${[['Khu vực hoạt động', H.khuVuc], ['Đơn vị công tác', H.congTy], ['Chứng chỉ hành nghề', H.chungChi]].filter(x => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}
     ${Kho.that && !matchMedia('(display-mode: standalone)').matches ? `<h2>Lưu ứng dụng vào điện thoại</h2>${cai ? nut('cai', 'Lưu ra màn hình chính', 'b2') : ''}<p><b>Android:</b> mở bằng Chrome, bấm dấu ba chấm, chọn Thêm vào màn hình chính.</p><p><b>iPhone:</b> mở bằng Safari, bấm Chia sẻ, chọn Thêm vào MH chính.</p>` : ''}
+    <h2>Dành cho chủ ứng dụng</h2>${nutChu()}
     <small>Ứng dụng do Hoàng Phúc Media thiết kế, Zalo 0946.026.692</small></div></div>${nav()}`,
 
   // ---- Phần của chủ app ----
