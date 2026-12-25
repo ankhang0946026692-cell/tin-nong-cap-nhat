@@ -1,0 +1,254 @@
+"use strict";
+const $ = (s) => document.querySelector(s);
+function h(tag, at, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(at || {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "value" || k === "checked" || k === "disabled") el[k] = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat(9).filter((x) => x !== null && x !== undefined && x !== false));
+  return el;
+}
+const IC = { eye: "M3 12s3.5-6.5 9-6.5S21 12 21 12s-3.5 6.5-9 6.5S3 12 3 12M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5", edit: "M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4", gear: "M4 7h10M18 7h2M4 17h2M10 17h10M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5M8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5",
+  pause: "M8 5v14M16 5v14", play: "M7 4.500v15l12-7.500z", send: "M21 3 10.500 13.500M21 3l-6.500 18-4-8.500L2 8.500z", redo: "M20 11a8 8 0 0 0-14.500-4M4 4v4h4M4 13a8 8 0 0 0 14.500 4M20 20v-4h-4" };
+function ico(n) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", IC[n]); s.append(p); return s; }
+function toast(t, bad) { const d = h("div", { class: bad ? "e" : "" }, t); $("#toast").append(d); setTimeout(() => d.remove(), bad ? 7000 : 3500); }
+function sheet(title, body, acts) {
+  return new Promise((ok) => {
+    const end = (v) => { ov.remove(); ok(v); };
+    const ov = h("div", { class: "ov", onclick: (e) => { if (e.target === ov) end(null); } }, h("div", { class: "box", role: "dialog", "aria-modal": "true" }, h("h2", {}, title), body,
+      acts.map((a) => h("button", { class: "btn " + (a.cls || ""), onclick: () => end(a.v) }, a.t))));
+    $("#sheet").replaceChildren(ov);
+  });
+}
+const ask = (title, text, yes, cls) => sheet(title, h("p", { class: "muted" }, text), [{ t: yes, v: true, cls }, { t: "Không", v: false, cls: "line" }]);
+function btn(text, fn, cls, icon) {
+  const b = h("button", { class: "btn " + (cls || "") }, icon ? ico(icon) : null, text);
+  b.onclick = async () => {
+    if (b.disabled) return;
+    const sp = h("span", { class: "spin" }); b.disabled = true; b.prepend(sp);
+    try { await fn(); } catch (e) { toast(e.message, true); } finally { sp.remove(); b.disabled = false; }
+  };
+  return b;
+}
+const hm = (ts) => new Date(ts * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+const dhm = (iso) => { const [d, t] = iso.split("T"), [, m, x] = d.split("-"); return `${t} ngày ${x}/${m}`; };
+
+// ---------------------------------------------------------------- máy tính đã nối
+const KHO = "dieukhien-may";
+let mays = [], chon = 0, link = null, S = null, tab = "xem", C = null, seenAt = 0;
+try { mays = (JSON.parse(localStorage.getItem(KHO)) || []).filter((m) => m && m.room && m.id && m.key); } catch (e) { mays = []; }
+const luu = () => { try { localStorage.setItem(KHO, JSON.stringify(mays)); return true; } catch (e) { return false; } };
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const nhung = /Zalo|FBAN|FBAV|Instagram|TikTok|Line\//i.test(navigator.userAgent);
+const tenMay = () => ios ? (/iPad/.test(navigator.userAgent) ? "iPad" : "iPhone") : ((navigator.userAgent.match(/Android[^;]*; ([^;)]+)/) || [])[1] || "").replace(/ Build.*/, "").replace(/^K$/, "").trim() || (/Android/.test(navigator.userAgent) ? "Điện thoại Android" : "Trình duyệt máy tính");
+
+/* iPhone: app ngoài màn hình chính không dùng chung bộ nhớ với Safari, nên giữ chìa ngay trong đường link được lưu ra màn hình. */
+function linkIphone() {
+  if (!ios) return;
+  $("#mf")?.remove();
+  const m = mays[chon];
+  if (m) history.replaceState(null, "", "#k=" + Noi.b64e(new TextEncoder().encode(JSON.stringify({ room: m.room, id: m.id, key: m.key, pc: m.pc || "" }))));
+}
+
+// ---------------------------------------------------------------- nối
+function noi() {
+  linkIphone();
+  if (link) link.close();
+  S = null; C = null; seenAt = 0;
+  const m = mays[chon];
+  if (!m) { ve(); return; }
+  link = new Noi.Link(m, (k, msg) => {
+    if (k === "state") { S = msg.s; if (S.pc && S.pc !== m.pc) { m.pc = S.pc; luu(); linkIphone(); } }
+    if (k === "state" || k === "tick") seenAt = Date.now();
+    if (k === "gone") { bo(chon); toast("Máy tính đã gỡ điện thoại này.", true); return; }
+    dau(); if (k === "state") veTab(true);
+  });
+  link.open(); ve();
+}
+function bo(i) { mays.splice(i, 1); luu(); chon = 0; if (ios) history.replaceState(null, "", location.pathname); if (link) link.close(); link = null; noi(); }
+setInterval(() => { if (!document.hidden && link && link.joined) link.hi(!S); dau(); }, 15000);
+setInterval(dau, 3000);
+document.addEventListener("visibilitychange", () => { if (!link || link.may.ticket) return; if (document.hidden) link.raw(link.may.id, link.key, { k: "bye" }); else if (link.joined && link.ws && link.ws.readyState === 1 && Date.now() - link.heard < 20000) link.hi(true); else { link.drop(); link.back = 1500; link.open(); } });
+addEventListener("online", () => { if (link && !document.hidden) { link.drop(); link.back = 1500; link.open(); } });
+
+const thay = () => link && link.joined && Date.now() - seenAt < 35000;
+let mo = Date.now();
+function dau() {
+  if (!mays.length) return;
+  const t = $("#top"), ok = thay(), wait = !ok && Date.now() - Math.max(mo, 0) < 12000;
+  const text = ok ? "Máy tính đang mở app" : wait || !link.joined ? "Đang nối…" : "Không thấy máy tính";
+  t.hidden = false;
+  t.replaceChildren(h("div", { class: "who" }, h("b", {}, (S && S.pc) || mays[chon].pc || "Máy tính"), h("span", { class: "st" }, h("i", { class: "dot " + (ok ? "on" : text === "Đang nối…" ? "wait" : "off") }), text)),
+    mays.length > 1 ? h("button", { class: "btn sm line", onclick: doiMay }, "Đổi máy") : "");
+  const x = $("#mat"); if (x) x.hidden = ok || text === "Đang nối…";
+}
+async function doiMay() {
+  const i = await sheet("Chọn máy tính", h("p", { class: "muted" }, "Mỗi máy tính chạy một app riêng."), mays.map((m, i) => ({ t: m.pc || "Máy tính " + (i + 1), v: i, cls: i === chon ? "" : "line" })));
+  if (i !== null && i !== chon) { chon = i; mo = Date.now(); noi(); }
+}
+
+// ---------------------------------------------------------------- màn hình
+function ve() {
+  if (!mays.length) { $("#top").hidden = $("#tabs").hidden = true; $("#main").replaceChildren(chuaNoi()); return; }
+  $("#tabs").hidden = false;
+  $("#tabs").replaceChildren(...[["xem", "eye", "Theo dõi"], ["dang", "edit", "Đăng bài"], ["cai", "gear", "Cài đặt"]].map(([id, ic, t]) =>
+    h("button", { class: tab === id ? "on" : "", "aria-current": tab === id ? "page" : null, onclick: () => { tab = id; ve(); scrollTo(0, 0); } }, ico(ic), t)));
+  dau(); veTab();
+}
+function veTab(live) {
+  if (live && tab !== "xem") return;                       // đang soạn bài thì không vẽ lại
+  const m = $("#main");
+  if (tab === "xem") m.replaceChildren(...xem()); else if (tab === "dang") dang(m); else m.replaceChildren(...cai());
+  dau();
+}
+const chuaNoi = () => h("div", { class: "card hello" }, h("img", { src: "media/icon-192.png", alt: "" }), h("h1", {}, "Điều khiển FB Auto Post"),
+  h("p", { class: "muted" }, "Điện thoại này chưa nối với máy tính nào."),
+  h("ol", {}, h("li", {}, "Trên máy tính, mở FB Auto Post."), h("li", {}, "Vào mục Điều khiển từ xa, bấm Hiện mã QR để nối."), h("li", {}, "Dùng Camera của điện thoại quét mã đó.")));
+
+const matMay = () => h("div", { class: "card warn", id: "mat", hidden: true }, h("h2", {}, "Không thấy máy tính"),
+  h("p", { class: "muted" }, "Số liệu bên dưới là lần cuối nhận được. Kiểm tra máy tính ở nhà có đang bật, có mạng và app FB Auto Post có đang mở không."),
+  btn("Thử nối lại", async () => { mo = Date.now(); link.drop(); link.back = 1500; await link.open(); }, "line", "redo"));
+
+function dot(c, active) {
+  const xong = c.ok + c.bad + c.skip, pc = (n) => `width:${c.tot ? n * 100 / c.tot : 0}%`;
+  const st = c.st === "run" ? (S.paused ? "Đang tạm dừng" : "Đang chạy") : { paused: "Đợt này đang tạm dừng", done: "Đã xong", cancelled: "Đã huỷ" }[c.st];
+  return h("div", { class: "card" }, h("div", {}, h("h2", {}, c.name), h("span", { class: "small muted" }, `${st} · tạo lúc ${hm(c.ts)}`)),
+    active ? h("div", { class: "big" }, String(c.ok), h("span", {}, ` / ${c.tot} đã xong`)) : h("div", {}, `Thành công ${c.ok}/${c.tot}`),
+    h("div", { class: "bar" }, h("i", { class: "g", style: pc(c.ok) }), h("i", { class: "r", style: pc(c.bad) }), h("i", { class: "s", style: pc(c.skip) })),
+    c.bad ? h("div", { class: "red" }, `${c.bad} nơi bị lỗi`) : null,
+    c.errs.length ? h("ul", { class: "err small" }, c.errs.slice(0, active ? 5 : 3).map((e) => h("li", {}, h("b", {}, e.g), h("span", { class: "muted" }, e.why)))) : null,
+    c.ask ? h("div", { class: "small amber" }, `${c.ask} nơi đang chờ trả lời câu hỏi trên máy tính.`) : null,
+    active || (c.bad && c.kind === "post" && c.st === "done") ? h("div", { class: "btns" },
+      active ? (c.st === "paused" ? btn("Chạy tiếp", () => link.cmd("camp", { id: c.id, act: "resume" }), "go", "play") : btn("Dừng đợt", () => link.cmd("camp", { id: c.id, act: "pause" }), "line", "pause")) : null,
+      active ? btn("Huỷ đợt", async () => { if (await ask("Huỷ đợt này?", `Còn ${c.tot - xong} nơi chưa làm sẽ không làm nữa. Bài đã đăng vẫn giữ nguyên.`, "Huỷ đợt này", "stop")) { await link.cmd("camp", { id: c.id, act: "cancel" }); toast("Đã huỷ."); } }, "line") : null,
+      c.bad && c.kind === "post" ? btn(`Đăng lại ${c.bad} nơi lỗi`, async () => { const r = await link.cmd("retry", { id: c.id }); toast(`Đã xếp lại ${r.n} nơi.`); }, "line full", "redo") : null) : null);
+}
+function xem() {
+  if (!S) return [matMay(), h("div", { class: "card hello" }, h("p", { class: "muted" }, "Đang lấy tình hình từ máy tính…"))];
+  const run = S.camps.filter((c) => c.st === "run" || c.st === "paused"), old = S.camps.filter((c) => c.st === "done" || c.st === "cancelled").slice(0, 5), out = [matMay()];
+  if (!S.lic) out.push(h("div", { class: "card bad" }, h("h2", {}, "App chưa kích hoạt hoặc hết hạn bản quyền"), h("p", { class: "muted" }, "Vẫn xem được, nhưng chưa ra lệnh được. Liên hệ Zalo 094.602.6692.")));
+  if (S.pauses.length) out.push(h("div", { class: "card bad" }, h("h2", {}, "App đang dừng để an toàn"), S.pauses.map((p) => h("p", { class: "small" }, h("b", {}, p.who + ": "), p.why)),
+    btn("Đã kiểm tra Facebook, chạy tiếp", async () => { if (await ask("Cho app chạy tiếp?", "Chỉ bấm khi đã mở Facebook kiểm tra và tài khoản dùng bình thường. Nếu tài khoản bị đăng xuất thì phải đăng nhập lại trên máy tính.", "Chạy tiếp", "go")) { await link.cmd("ack", { resume: true }); toast("App chạy tiếp."); } }, "", "play")));
+  for (const a of S.alerts.slice(0, 3)) out.push(h("div", { class: "card " + (a.lv === "danger" ? "bad" : "warn") }, h("p", {}, a.msg), h("div", { class: "row between" }, h("span", { class: "small muted" }, hm(a.ts)), btn("Đã xem", () => link.cmd("ack", { id: a.id }), "sm line"))));
+  if (S.alerts.length > 3) out.push(btn(`Đánh dấu đã xem cả ${S.alerts.length} cảnh báo`, () => link.cmd("ack", {}), "line"));
+  out.push(h("div", { class: "card" }, h("div", { class: "row between" }, h("div", { class: "grow" }, h("h2", {}, S.work_vn || "Chưa rõ"), h("div", { class: "small muted" }, S.job ? S.job : S.open ? `Còn ${S.open} việc chờ` : "Không có việc nào đang chờ")),
+    h("div", { style: "text-align:right" }, h("b", {}, `${S.posts}/${S.limit}`), h("div", { class: "small muted" }, "bài hôm nay"))),
+    S.login_ok === false ? h("p", { class: "small amber" }, `Tài khoản ${S.acc} cần đăng nhập lại trên máy tính.`) : null,
+    S.paused ? btn("Chạy tiếp", async () => { await link.cmd("pause", { on: false }); toast("App chạy tiếp."); }, "go", "play")
+      : S.open || S.comment_run ? btn("Dừng tất cả", async () => { await link.cmd("pause", { on: true }); toast("Đã nhận lệnh. App dừng sau bài đang làm dở."); }, "stop", "pause") : null));
+  out.push(...run.map((c) => dot(c, true)));
+  if (!run.length) out.push(h("div", { class: "card" }, h("p", { class: "muted" }, "Chưa có đợt đăng nào đang chạy."), btn("Đăng bài mới", async () => { tab = "dang"; ve(); }, "", "edit")));
+  if (S.sched.length) out.push(h("div", { class: "sec" }, "Bài hẹn giờ"), ...S.sched.map((s) => h("div", { class: "card" }, h("div", { class: "row between" }, h("div", { class: "grow" }, h("h2", {}, dhm(s.ts)), h("div", { class: "small muted" }, `${s.groups} nhóm${s.wall ? " + tường cá nhân" : ""}`)),
+    s.st === "pending" ? btn("Huỷ", async () => { if (await ask("Huỷ bài hẹn này?", `Bài lúc ${dhm(s.ts)} sẽ không đăng nữa.`, "Huỷ bài hẹn", "stop")) { await link.cmd("sched_cancel", { id: s.id }); toast("Đã huỷ bài hẹn."); } }, "sm line") : h("span", { class: "small green" }, "Đang đăng")), h("p", { class: "small" }, s.text))));
+  if (old.length) out.push(h("div", { class: "sec" }, "Đợt gần đây"), ...old.map((c) => dot(c, false)));
+  return out;
+}
+
+// ---------------------------------------------------------------- đăng bài
+const B = { post: "", text: "", sel: new Set(), wall: false, q: "", cls: "" };
+async function dang(m) {
+  if (!C) {
+    m.replaceChildren(matMay(), h("div", { class: "card hello" }, h("p", { class: "muted" }, "Đang lấy bài và danh sách nhóm từ máy tính…"))); dau();
+    const cu = link;
+    try { const r = await link.cmd("compose"); if (cu !== link) return; C = r; B.sel = new Set(r.groups.filter((g) => g.s).map((g) => g.id)); B.wall = r.wall; const p = r.posts[0]; B.post = p ? p.id : ""; B.text = p ? p.text : ""; }
+    catch (e) { if (tab === "dang" && cu === link) m.replaceChildren(matMay(), h("div", { class: "card" }, h("p", {}, e.message), btn("Thử lại", async () => veTab(), "line", "redo"))); dau(); return; }
+    if (tab !== "dang") return;
+  }
+  const ta = h("textarea", { "aria-label": "Nội dung bài", placeholder: "Viết nội dung bài đăng…", value: B.text, oninput: () => { B.text = ta.value; nut(); } });
+  const media = h("p", { class: "small muted" }), gl = h("div", { class: "gl" }), dem = h("span", { class: "small muted" }), chips = h("div", { class: "chips" }), loai = h("div", { class: "chips" });
+  const gui = btn("Đăng", dangNgay, "send", "send"), nhan = gui.lastChild;
+  const nut = () => { const n = B.sel.size + (B.wall ? 1 : 0), p = bai(); nhan.textContent = n ? `Đăng vào ${n} nơi` : "Chọn nhóm để đăng"; gui.disabled = !n || !(B.text.trim() || (p && p.media)); dem.textContent = `Đã chọn ${B.sel.size}/${C.groups.length}`; };
+  const bai = () => C.posts.find((p) => p.id === B.post);
+  const veBai = () => {
+    chips.replaceChildren(...[...C.posts, { id: "", name: "Viết bài mới", text: "" }].map((p) => h("button", { class: "chip" + (p.id === B.post ? " on" : ""), onclick: async () => {
+      const cu = bai(), sua = B.text.trim() && B.text !== (cu ? cu.text : "");
+      if (p.id === B.post || (sua && !(await ask("Đổi sang bài khác?", "Phần chữ vừa sửa trên điện thoại sẽ mất.", "Đổi bài")))) return;
+      B.post = p.id; B.text = ta.value = p.text; veBai();
+    } }, p.name)));
+    const p = bai();
+    media.textContent = p && p.media ? `Kèm ${p.media} ảnh/video đã lưu trong bài này.` : p && p.link ? "" : "Bài này không có ảnh. Muốn có ảnh thì lưu bài kèm ảnh trên máy tính trước.";
+    if (p && p.link) media.textContent += ` Kèm link: ${p.link}`;
+    nut();
+  };
+  const bod = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+  const hien = () => C.groups.filter((g) => (!B.cls || g.c === B.cls) && (!B.q || bod(g.n).includes(bod(B.q))));
+  const veNhom = () => {
+    const r = hien();
+    gl.replaceChildren(...(r.length ? r.map((g) => h("label", {}, h("input", { type: "checkbox", checked: B.sel.has(g.id), onchange: (e) => { if (e.target.checked) B.sel.add(g.id); else B.sel.delete(g.id); nut(); } }), h("span", { class: "n" }, g.n), h("span", { class: "small " + ({ dang_thang: "green", loi: "red", phai_duyet: "amber" }[g.c] || "muted") }, C.classes[g.c] || ""))) : [h("label", { class: "muted" }, "Không có nhóm nào khớp.")]));
+    nut();
+  };
+  const veLoai = () => loai.replaceChildren(...[["", "Tất cả"], ...Object.entries(C.classes).filter(([k]) => C.groups.some((g) => g.c === k))].map(([k, t]) => h("button", { class: "chip" + (B.cls === k ? " on" : ""), onclick: () => { B.cls = k; veLoai(); veNhom(); } }, t)));
+  async function dangNgay() {
+    const n = B.sel.size + (B.wall ? 1 : 0);
+    if (!(await ask(`Đăng vào ${n} nơi?`, `Tài khoản: ${C.acc}\n\n${B.text.trim().slice(0, 300) || "(chỉ có ảnh/video)"}`, "Đăng ngay"))) return;
+    const a = { post: B.post, text: B.text, groups: [...B.sel], wall: B.wall, acc: C.acc };
+    let r = await link.cmd("post", a);
+    if (r.need_confirm) {
+      if (!(await sheet("App thấy có rủi ro", h("ul", { class: "err" }, r.warnings.map((w) => h("li", {}, w))), [{ t: "Quay lại sửa", v: false }, { t: "Vẫn đăng", v: true, cls: "line" }]))) return;
+      r = await link.cmd("post", { ...a, confirm_risk: true });
+    }
+    toast(r.paused ? `Đã xếp ${r.n} nơi, nhưng app đang tạm dừng. Bấm Chạy tiếp để đăng.` : `Máy tính bắt đầu đăng ${r.n} nơi.`);
+    C = null; tab = "xem"; ve(); scrollTo(0, 0);
+  }
+  m.replaceChildren(matMay(),
+    h("div", { class: "card" }, h("h2", {}, "1. Chọn bài"), chips, ta, media),
+    h("div", { class: "card" }, h("div", { class: "row between" }, h("h2", {}, "2. Chọn nhóm"), dem),
+      h("p", { class: "small muted" }, `Tài khoản đang dùng trên máy tính: ${C.acc || "chưa có"}`),
+      C.groups.length > 8 ? h("input", { type: "search", placeholder: "Tìm tên nhóm", "aria-label": "Tìm tên nhóm", value: B.q, oninput: (e) => { B.q = e.target.value; veNhom(); } }) : null, loai,
+      h("div", { class: "btns" }, h("button", { class: "btn sm line", style: "width:100%", onclick: () => { hien().forEach((g) => B.sel.add(g.id)); veNhom(); } }, "Chọn hết"), h("button", { class: "btn sm line", style: "width:100%", onclick: () => { hien().forEach((g) => B.sel.delete(g.id)); veNhom(); } }, "Bỏ hết")),
+      gl, h("label", { class: "check" }, h("input", { type: "checkbox", checked: B.wall, onchange: (e) => { B.wall = e.target.checked; nut(); } }), "Đăng cả lên tường cá nhân")),
+    gui);
+  veBai(); veLoai(); veNhom(); dau();
+}
+
+// ---------------------------------------------------------------- cài đặt
+let caiApp = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); caiApp = e; if (tab === "cai" && mays.length) veTab(); });
+const daCai = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function cai() {
+  return [matMay(),
+    daCai() ? null : h("div", { class: "card" }, h("h2", {}, "Đưa ra màn hình chính"), h("p", { class: "muted" }, ios ? "Bấm nút Chia sẻ của Safari, chọn Thêm vào MH chính. Lần sau bấm biểu tượng là mở." : "Lần sau chỉ cần bấm biểu tượng là mở như một app."),
+      !ios && caiApp ? btn("Thêm vào màn hình chính", async () => { caiApp.prompt(); await caiApp.userChoice; caiApp = null; veTab(); }) : !ios ? h("p", { class: "small muted" }, "Trong Chrome: bấm dấu ba chấm ở góc trên, chọn Thêm vào màn hình chính.") : null),
+    h("div", { class: "card" }, h("h2", {}, "Nhận tin khi có lỗi"), h("p", { class: "muted" }, "Trang này chỉ báo khi đang mở. Muốn điện thoại kêu khi có bài lỗi hoặc đăng xong, trên máy tính vào mục Báo về điện thoại và quét mã Telegram.")),
+    h("div", { class: "card" }, h("h2", {}, "Ngắt điện thoại này"), h("p", { class: "muted" }, "Điện thoại này sẽ quên máy tính đang nối. Muốn dùng lại thì quét mã QR mới. Mất điện thoại thì vào app trên máy tính, mục Điều khiển từ xa, bấm Gỡ."),
+      btn("Ngắt", async () => { if (await ask("Ngắt điện thoại này?", "Muốn dùng lại phải quét mã QR mới trên máy tính.", "Ngắt", "stop")) bo(chon); }, "line")),
+    h("p", { class: "small muted", style: "text-align:center" }, `Hoàng Phúc Media · Zalo 094.602.6692${S ? " · app " + S.v : ""}`)].filter(Boolean);
+}
+
+// ---------------------------------------------------------------- quét mã lần đầu
+function ghep(room, ticket) {
+  const card = h("div", { class: "card hello" }), xong = (...k) => card.replaceChildren(h("img", { src: "media/icon-192.png", alt: "" }), ...k);
+  $("#top").hidden = $("#tabs").hidden = true; $("#main").replaceChildren(card);
+  const batDau = async () => {
+    const m = { room, id: Noi.b64e(Noi.rand(16)), key: Noi.b64e(Noi.rand(32)), ticket };
+    xong(h("h1", {}, "Đang nối…"), h("p", { class: "muted" }, "Giữ nguyên màn hình này vài giây."));
+    let lan = 0, tm = null, l = null;
+    const hong = () => { clearInterval(tm); l.close(); xong(h("h1", {}, "Chưa nối được"), h("p", { class: "muted" }, "Mã có thể đã hết hạn hoặc đã dùng rồi. Trên máy tính bấm Hiện mã QR để nối lần nữa rồi quét lại."), mays.length ? btn("Về màn hình chính", async () => noi(), "line") : null); };
+    const thu = () => { if (++lan > 8) return hong(); if (l.joined) { l.pair(tenMay()); l.hi(true); } };
+    l = new Noi.Link(m, (k) => {
+      if (k === "joined") { l.pair(tenMay()); return; }
+      if (k !== "paired" && k !== "state") return;
+      clearInterval(tm); l.close(); delete m.ticket;
+      mays = mays.filter((x) => x.room !== room); mays.push(m); chon = mays.length - 1; mo = Date.now();
+      if (!luu()) toast("Trình duyệt đang ở chế độ ẩn danh nên không nhớ được. Hãy mở bằng cửa sổ thường.", true);
+      history.replaceState(null, "", location.pathname); tab = "xem"; noi(); toast("Đã nối với máy tính.");
+    });
+    l.open(); tm = setInterval(thu, 3000);
+  };
+  xong(h("h1", {}, "Nối với máy tính"), h("p", { class: "muted" }, nhung ? "Trang đang mở bên trong một app khác nên lần sau khó tìm lại. Hãy dùng Camera của điện thoại quét lại mã QR để mở bằng trình duyệt." : "Điện thoại này sẽ xem được tiến độ và ra lệnh cho FB Auto Post trên máy tính vừa quét mã."),
+    btn(nhung ? "Vẫn nối ở đây" : "Nối điện thoại này", batDau, nhung ? "line" : ""));
+}
+function vao() {
+  const x = location.hash.slice(1), q = x.match(/^([\w-]{22})\.([\w-]{22})$/);
+  if (q) { if (link) link.close(); link = null; ghep(q[1], q[2]); return; }
+  if (x.startsWith("k=")) {
+    try { const m = JSON.parse(new TextDecoder().decode(Noi.b64d(x.slice(2)))); if (m.room && m.id && m.key) { const i = mays.findIndex((v) => v.id === m.id); if (i < 0) { mays.push(m); luu(); chon = mays.length - 1; } else chon = i; } } catch (e) { /* link hỏng */ }
+  }
+  noi();
+}
+addEventListener("hashchange", () => { if (/^#[\w-]{22}\./.test(location.hash)) vao(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => 0);
+vao();
