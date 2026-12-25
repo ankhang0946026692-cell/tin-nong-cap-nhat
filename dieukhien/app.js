@@ -12,7 +12,7 @@ function h(tag, at, ...kids) {
   return el;
 }
 const IC = { eye: "M3 12s3.5-6.5 9-6.5S21 12 21 12s-3.5 6.5-9 6.5S3 12 3 12M12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5", edit: "M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4M13.5 6.5l4 4", gear: "M4 7h10M18 7h2M4 17h2M10 17h10M16 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5M8 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5",
-  pause: "M8 5v14M16 5v14", play: "M7 4.500v15l12-7.500z", send: "M21 3 10.500 13.500M21 3l-6.500 18-4-8.500L2 8.500z", redo: "M20 11a8 8 0 0 0-14.500-4M4 4v4h4M4 13a8 8 0 0 0 14.500 4M20 20v-4h-4" };
+  pause: "M8 5v14M16 5v14", play: "M7 4.500v15l12-7.500z", send: "M21 3 10.500 13.500M21 3l-6.500 18-4-8.500L2 8.500z", khach: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20.500c.8-4 4-5.500 8-5.500s7.200 1.500 8 5.500", redo: "M20 11a8 8 0 0 0-14.500-4M4 4v4h4M4 13a8 8 0 0 0 14.500 4M20 20v-4h-4" };
 function ico(n) { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", IC[n]); s.append(p); return s; }
 function toast(t, bad) { const d = h("div", { class: bad ? "e" : "" }, t); $("#toast").append(d); setTimeout(() => d.remove(), bad ? 7000 : 3500); }
 function sheet(title, body, acts) {
@@ -62,18 +62,18 @@ function linkIphone() {
 function noi() {
   linkIphone();
   if (link) link.close();
-  S = null; C = null; seenAt = 0;
+  S = null; C = null; K = null; seenAt = 0;
   const m = mays[chon];
   if (!m) { ve(); return; }
   link = new Noi.Link(m, (k, msg) => {
     if (k === "state") { S = msg.s; if (S.pc && S.pc !== m.pc) { m.pc = S.pc; luu(); linkIphone(); } }
     if (k === "state" || k === "tick") seenAt = Date.now();
     if (k === "gone") { bo(chon); toast("Máy tính đã gỡ điện thoại này.", true); return; }
-    dau(); if (k === "state") veTab(true);
+    dau(); if (k === "state") { if (S.lead && !m.lead) { m.lead = 1; luu(); } veThanh(); veTab(true); if (S.lead && (tab === "khach" || moi) && (!K || K.new !== S.lead.new)) layKhach(); }
   });
   link.open(); ve();
 }
-function bo(i) { const [cu] = mays.splice(i, 1); if (cu) { daBo = [...daBo, cu.id].slice(-20); try { localStorage.setItem(KBO, JSON.stringify(daBo)); } catch (e) { /* ẩn danh */ } } luu(); chon = 0; if (ios) history.replaceState(null, "", location.pathname); if (link) link.close(); link = null; noi(); }
+function bo(i) { const [cu] = mays.splice(i, 1); if (cu) { daBo = [...daBo, cu.id].slice(-20); try { localStorage.setItem(KBO, JSON.stringify(daBo)); } catch (e) { /* ẩn danh */ } } luu(); if (!mays.length) kenh().then((s) => s && s.unsubscribe()).catch(() => 0); chon = 0; if (ios) history.replaceState(null, "", location.pathname); if (link) link.close(); link = null; noi(); }
 setInterval(() => { if (!document.hidden && link && link.joined) link.hi(!S); dau(); }, 15000);
 setInterval(dau, 3000);
 document.addEventListener("visibilitychange", () => { if (!link || link.may.ticket) return; if (document.hidden) link.raw(link.may.id, link.key, { k: "bye" }); else if (link.joined && link.ws && link.ws.readyState === 1 && Date.now() - link.heard < 20000) link.hi(true); else { link.drop(); link.back = 1500; link.open(); } });
@@ -98,16 +98,19 @@ async function doiMay() {
 // ---------------------------------------------------------------- màn hình
 function ve() {
   if (!mays.length) { $("#top").hidden = $("#tabs").hidden = true; $("#main").replaceChildren(chuaNoi()); return; }
+  veThanh(); dau(); veTab();
+}
+function veThanh() {
+  const co = mays[chon] && (mays[chon].lead || tab === "khach"), n = S && S.lead ? S.lead.new : 0;      // app bản cũ chưa có Săn khách thì không hiện
   $("#tabs").hidden = false;
-  $("#tabs").replaceChildren(...[["xem", "eye", "Theo dõi"], ["dang", "edit", "Đăng bài"], ["cai", "gear", "Cài đặt"]].map(([id, ic, t]) =>
-    h("button", { class: tab === id ? "on" : "", "aria-current": tab === id ? "page" : null, onclick: () => { tab = id; ve(); scrollTo(0, 0); } }, ico(ic), t)));
-  dau(); veTab();
+  $("#tabs").replaceChildren(...[["xem", "eye", "Theo dõi"], co ? ["khach", "khach", "Khách"] : null, ["dang", "edit", "Đăng bài"], ["cai", "gear", "Cài đặt"]].filter(Boolean).map(([id, ic, t]) =>
+    h("button", { class: tab === id ? "on" : "", "aria-current": tab === id ? "page" : null, onclick: () => { tab = id; moi = ""; ve(); scrollTo(0, 0); } }, ico(ic), t, id === "khach" && n ? h("i", { class: "so", style: "font-style:normal", "aria-label": n + " khách chưa trả lời" }, n > 99 ? "99+" : String(n)) : null)));
 }
 function veTab(live) {
   if (live && tab === "dang") veCho();
   if (live && tab !== "xem") return;                       // đang soạn bài thì không vẽ lại
   const m = $("#main");
-  if (tab === "xem") m.replaceChildren(...xem()); else if (tab === "dang") dang(m); else m.replaceChildren(...cai());
+  if (tab === "xem") m.replaceChildren(...xem()); else if (tab === "dang") dang(m); else if (tab === "khach") khach(); else m.replaceChildren(...cai());
   dau();
 }
 const chuaNoi = () => h("div", { class: "card hello" }, h("img", { src: "media/icon-192.png", alt: "" }), h("h1", {}, "Điều khiển FB Auto Post"),
@@ -147,6 +150,7 @@ function xem() {
     S.login_ok === false ? h("p", { class: "small amber" }, `Tài khoản ${S.acc} cần đăng nhập lại trên máy tính.`) : null,
     S.paused ? btn("Chạy tiếp", async () => { await link.cmd("pause", { on: false }); toast("App chạy tiếp."); }, "go", "play")
       : S.open || S.comment_run ? btn("Dừng tất cả", async () => { await link.cmd("pause", { on: true }); toast("Đã nhận lệnh. App dừng sau bài đang làm dở."); }, "stop", "pause") : null));
+  if (S.lead && S.lead.new) out.push(h("div", { class: "card" }, h("h2", {}, `${S.lead.new} khách đang chờ trả lời`), btn("Xem khách", async () => { tab = "khach"; ve(); scrollTo(0, 0); }, "", "khach")));
   out.push(...run.map((c) => dot(c, true)));
   if (!run.length) out.push(h("div", { class: "card" }, h("p", { class: "muted" }, "Chưa có đợt đăng nào đang chạy."), btn("Đăng bài mới", async () => { tab = "dang"; ve(); }, "", "edit")));
   if (S.sched.length) out.push(h("div", { class: "sec" }, "Bài hẹn giờ"), ...S.sched.map((s) => h("div", { class: "card" }, h("div", { class: "row between" }, h("div", { class: "grow" }, h("h2", {}, dhm(s.ts)), h("div", { class: "small muted" }, `${s.groups} nhóm${s.wall ? " + tường cá nhân" : ""}`)),
@@ -318,6 +322,93 @@ async function dang(m) {
   veBai(); veAnh(); veLoai(); veNhom(); dau(); veCho();
 }
 
+// ---------------------------------------------------------------- khách tìm được trong nhóm + báo về điện thoại
+let K = null, moi = "", tin = [], kenhCo = false;            // K: dữ liệu từ máy tính, moi: khách vừa bấm từ thông báo, tin: tin đã nhận cất trên điện thoại
+const KBAO = "dieukhien-bao";                                // khoá gửi tin của riêng điện thoại này: 1 đăng ký dùng chung cho mọi máy tính đã nối
+const kenh = async () => { if (!("serviceWorker" in navigator)) return null; const r = await navigator.serviceWorker.getRegistration(); return r && r.pushManager ? r.pushManager.getSubscription() : null; };
+async function docTin() {
+  try {
+    const c = await caches.open("khach-tin"), o = [];
+    for (const q of await c.keys()) { const d = await (await c.match(q)).json(); if (Date.now() / 1000 - d.ts > 7 * 86400) await c.delete(q); else o.push(d); }
+    tin = o;
+  } catch (e) { tin = []; }
+}
+let dangLay = false;
+async function layKhach() {
+  if (dangLay || !link) return; dangLay = true;
+  const cu = link;
+  try { await docTin(); kenhCo = !!(await kenh().catch(() => null)); if (link.e) { const n = S && S.lead ? S.lead.new : 0, r = await link.cmd("khach"); if (cu === link) { K = r; K.new = n; } } }
+  catch (e) { if (tab === "khach" && !K) toast(e.message, true); }
+  finally { dangLay = false; }
+  if (cu === link && tab === "khach" && !(document.activeElement && document.activeElement.matches("main textarea, main input"))) veKhach();      // đang sửa chữ thì không vẽ lại
+}
+function khach() { veKhach(); layKhach(); }
+async function batBao(call) {
+  const q = await Notification.requestPermission();
+  if (q !== "granted") { veKhach(); throw new Error("Điện thoại chưa cho phép thông báo. Hãy bấm Cho phép khi được hỏi."); }
+  let v = null; try { v = JSON.parse(localStorage.getItem(KBAO)); } catch (e) { v = null; }
+  if (!v || !v.d) {
+    const j = await crypto.subtle.exportKey("jwk", (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"])).privateKey), p = new Uint8Array(65);
+    p[0] = 4; p.set(Noi.b64d(j.x), 1); p.set(Noi.b64d(j.y), 33); v = { d: j.d, p: Noi.b64e(p) };
+    try { localStorage.setItem(KBAO, JSON.stringify(v)); } catch (e) { throw new Error("Trình duyệt đang ở chế độ ẩn danh nên không bật được. Hãy mở bằng cửa sổ thường."); }
+  }
+  const r = await navigator.serviceWorker.ready, k = Noi.b64d(v.p);
+  let s = await r.pushManager.getSubscription();
+  if (s && (!s.options || !s.options.applicationServerKey || Noi.b64e(new Uint8Array(s.options.applicationServerKey)) !== v.p)) { await s.unsubscribe(); s = null; }
+  if (!s) { try { s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k }); } catch (e) { throw new Error("Điện thoại chưa đăng ký được nhận tin. Kiểm tra mạng rồi bấm lại."); } }
+  const j = s.toJSON();
+  await link.cmd("khach_on", { sub: { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth }, vapid: v.d, call });
+  toast("Đã bật. Điện thoại sẽ kêu một tin thử."); document.activeElement && document.activeElement.blur(); await layKhach();
+}
+function theBao() {
+  const the = (t, ...k) => h("div", { class: "card" }, h("h2", {}, t), ...k), p = (t) => h("p", { class: "muted" }, t), T = "Báo khách mới về điện thoại này";
+  if (nhung) return the(T, p("Trang đang mở bên trong một app khác nên không nhận được thông báo. Hãy mở bằng " + (ios ? "Safari" : "Chrome") + "."));
+  if (!("PushManager" in window && "Notification" in window && "serviceWorker" in navigator))
+    return ios && !daCai() ? the(T, p("iPhone chỉ nhận thông báo khi mở từ biểu tượng ngoài màn hình chính:"), h("ol", {}, h("li", {}, "Trong Safari, bấm nút Chia sẻ, chọn Thêm vào MH chính."), h("li", {}, "Mở lại từ biểu tượng vừa thêm, vào mục Khách, bấm Bật báo khách.")))
+      : the(T, p(ios ? "iPhone này chưa nhận được thông báo. Cần iOS 16.4 trở lên. Trong lúc đó hãy nối Telegram ở app trên máy tính, mục Báo về điện thoại." : "Trình duyệt này không nhận được thông báo. Hãy mở trang bằng Chrome."));
+  if (Notification.permission === "denied") return the(T, p(ios ? "Thông báo đang bị chặn. Mở Cài đặt của iPhone, mục Thông báo, chọn Điều khiển FB rồi bật Cho phép thông báo." : "Thông báo đang bị chặn. Bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Thông báo, rồi mở lại trang."));
+  if (!K) return null;
+  if (!K.plan_ok) return the("Săn khách là tính năng gói Pro", p("Liên hệ Zalo 094.602.6692 để nâng gói."));
+  if (K.push && kenhCo && Notification.permission === "granted") return the("Đang báo khách về điện thoại này", p(K.notify ? `Có khách là điện thoại kêu${K.call ? `: “${K.call} ơi, có khách…”` : "."}` : "App trên máy tính đang tắt phần báo về điện thoại. Vào mục Săn khách, bấm Giờ chạy, nick, độ thưa để bật lại."),
+    btn("Tắt báo trên điện thoại này", async () => { await link.cmd("khach_off"); await layKhach(); }, "line"));
+  const m = (K.call || "").match(/^(Anh|Chị)\s+(.*)$/i);
+  let xung = m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : "Anh";
+  const ten = h("input", { type: "text", maxlength: 30, placeholder: "VD: Hoàng Phúc", "aria-label": "Tên của bạn", value: m ? m[2] : K.call || K.name || "" }), xem = h("p", { class: "small muted" });
+  const goi = () => ten.value.trim() ? `${xung} ${ten.value.trim()}` : "", viet = () => { xem.textContent = `Điện thoại sẽ báo: “${goi() ? goi() + " ơi, có khách" : "Có khách"} cần tìm mua…”`; };
+  const chip = h("div", { class: "chips" }), veChip = () => chip.replaceChildren(...["Anh", "Chị"].map((x) => h("button", { class: "chip" + (x === xung ? " on" : ""), "aria-pressed": String(x === xung), onclick: () => { xung = x; veChip(); viet(); } }, x)));
+  ten.addEventListener("input", viet); veChip(); viet();
+  return the(T, p("Có người đăng bài đang cần món anh/chị bán là điện thoại kêu, kèm đường link và câu trả lời soạn sẵn. App gọi anh/chị là gì?"), h("div", { class: "goi" }, chip, ten), xem, btn("Bật báo khách", () => batBao(goi())));
+}
+function theKhach(r) {
+  const ta = h("textarea", { "aria-label": "Câu trả lời soạn sẵn", value: r.reply || "" }), mo = /^https:\/\/(www|m)\.facebook\.com\//.test(r.link || "");
+  const chep = () => { const ok = () => toast("Đã chép câu trả lời. Dán vào ô bình luận hoặc tin nhắn."), no = () => { ta.focus(); ta.select(); toast("Chưa chép được. Hãy giữ vào ô chữ rồi chọn Sao chép.", true); }; if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(ok, no); else no(); };
+  const dat = async (st) => { await link.cmd("khach_mark", { id: r.id, status: st }); if (K) { K.rows = K.rows.map((x) => (x.id === r.id ? { ...x, status: st } : x)).filter((x) => x.status !== "skip"); } tin = tin.filter((x) => x.id !== r.id || x.d !== mays[chon].id); caches.open("khach-tin").then((c) => c.delete(`khach-tin/${mays[chon].id}.${r.id}`)).catch(() => 0); moi = ""; veKhach(); };
+  return h("div", { class: "card khach" + (String(r.id) === moi ? " moi" : ""), "data-id": r.id }, h("div", { class: "nhan" }, h("span", {}, r.cat_name), r.price ? h("span", { class: "gia" }, r.price) : null, (r.tags || []).map((t) => h("span", {}, t))),
+    h("p", { class: "tin" }, r.text), h("p", { class: "small muted" }, `${r.author || "Người đăng ẩn tên"} · ${r.group} · ${khi(r.ts)}`),
+    h("p", { class: "small muted" }, "Câu trả lời soạn sẵn, sửa được:"), ta,
+    mo ? h("a", { class: "btn", href: r.link, target: "_blank", rel: "noopener noreferrer", onclick: chep }, "Chép câu trả lời và mở bài") : null,
+    h("div", { class: "btns" }, r.status === "done" ? btn("Để lại sau", () => dat("new"), "line") : btn("Đã trả lời", () => dat("done"), "go"), btn("Bỏ qua", () => dat("skip"), "line")));
+}
+function veKhach() {
+  if (tab !== "khach") return;
+  const id = mays[chon].id, co = new Set(K ? K.rows.map((r) => r.id) : []);
+  const luuTru = tin.filter((t) => t.d === id && !co.has(t.id) && (!K || String(t.id) === moi)).map((t) => ({ ...t, cat_name: t.cat, tags: t.tags ? t.tags.split(", ") : [], status: "new" }));      // máy tính tắt: xem tin đã nhận
+  const rows = [...luuTru, ...(K ? K.rows : [])].sort((a, b) => (String(b.id) === moi) - (String(a.id) === moi) || b.ts - a.ts), cho = rows.filter((r) => r.status === "new" || String(r.id) === moi), xong = rows.filter((r) => !cho.includes(r)).slice(0, 10);
+  const bao = theBao(), dau1 = cho.some((r) => String(r.id) === moi), ds = [];
+  if (cho.length) ds.push(h("div", { class: "sec" }, `Chưa trả lời (${cho.length})`), ...cho.map(theKhach));
+  else ds.push(h("div", { class: "card" }, h("p", { class: "muted" }, !K ? "Đang lấy danh sách khách từ máy tính…" : K.on ? "Chưa có khách mới. Có người đang cần là hiện ở đây." : "Săn khách đang tắt. Trên máy tính, vào mục Săn khách, chọn lĩnh vực rồi bật công tắc.")));
+  if (xong.length) ds.push(h("div", { class: "sec" }, "Đã trả lời"), ...xong.map(theKhach));
+  $("#main").replaceChildren(...[matMay(), dau1 ? null : bao, ...ds, dau1 ? bao : null].filter(Boolean)); dau();
+}
+function moTuTin(ma) {                                       // bấm vào thông báo
+  const [d, id] = ma.split("."), i = mays.findIndex((m) => m.id === d);
+  if (i < 0) return false;
+  tab = "khach"; moi = id === "0" ? "" : id;
+  if (i !== chon || !link) { chon = i; mo = Date.now(); noi(); } else { ve(); scrollTo(0, 0); }
+  return true;
+}
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { const m = e.data || {}; if (m.k === "khach") moTuTin(m.ma); else if (m.k === "moi" && tab === "khach") layKhach(); });
+
 // ---------------------------------------------------------------- cài đặt
 let caiApp = null;
 addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); caiApp = e; if (tab === "cai" && mays.length) veTab(); });
@@ -326,9 +417,9 @@ function cai() {
   return [matMay(),
     daCai() ? null : h("div", { class: "card" }, h("h2", {}, "Đưa ra màn hình chính"), h("p", { class: "muted" }, ios ? "Bấm nút Chia sẻ của Safari, chọn Thêm vào MH chính. Lần sau bấm biểu tượng là mở." : "Lần sau chỉ cần bấm biểu tượng là mở như một app."),
       !ios && caiApp ? btn("Thêm vào màn hình chính", async () => { caiApp.prompt(); await caiApp.userChoice; caiApp = null; veTab(); }) : !ios ? h("p", { class: "small muted" }, "Trong Chrome: bấm dấu ba chấm ở góc trên, chọn Thêm vào màn hình chính.") : null),
-    h("div", { class: "card" }, h("h2", {}, "Nhận tin khi có lỗi"), h("p", { class: "muted" }, "Trang này chỉ báo khi đang mở. Muốn điện thoại kêu khi có bài lỗi hoặc đăng xong, trên máy tính vào mục Báo về điện thoại và quét mã Telegram.")),
+    h("div", { class: "card" }, h("h2", {}, "Nhận tin khi có lỗi"), h("p", { class: "muted" }, "Muốn điện thoại kêu khi có bài lỗi hoặc đăng xong, trên máy tính vào mục Báo về điện thoại và quét mã Telegram.")),
     h("div", { class: "card" }, h("h2", {}, "Ngắt điện thoại này"), h("p", { class: "muted" }, "Điện thoại này sẽ quên máy tính đang nối. Muốn dùng lại thì quét mã QR mới. Mất điện thoại thì vào app trên máy tính, mục Điều khiển từ xa, bấm Gỡ."),
-      btn("Ngắt", async () => { if (await ask("Ngắt điện thoại này?", "Muốn dùng lại phải quét mã QR mới trên máy tính.", "Ngắt", "stop")) bo(chon); }, "line")),
+      btn("Ngắt", async () => { if (await ask("Ngắt điện thoại này?", "Muốn dùng lại phải quét mã QR mới trên máy tính.", "Ngắt", "stop")) { if (thay() && S.lead) await Promise.race([link.cmd("khach_off").catch(() => 0), new Promise((r) => setTimeout(r, 3000))]); bo(chon); } }, "line")),
     h("p", { class: "small muted", style: "text-align:center" }, `Hoàng Phúc Media · Zalo 094.602.6692${S ? " · app " + S.v : ""}`)].filter(Boolean);
 }
 
@@ -401,8 +492,10 @@ function vao() {
   if (x.startsWith("k=")) {
     try { const m = JSON.parse(new TextDecoder().decode(Noi.b64d(x.slice(2)))); if (m.room && m.id && m.key && !daBo.includes(m.id) && !mays.some((v) => v.room === m.room && v.id !== m.id)) { const i = mays.findIndex((v) => v.id === m.id); if (i < 0) { mays.push(m); luu(); chon = mays.length - 1; } else chon = i; } } catch (e) { /* link hỏng */ }
   }
+  const t = x.match(/^khach=([\w-]{16,32}\.\d+)$/);
+  if (t) { history.replaceState(null, "", location.pathname); if (moTuTin(t[1])) return; }
   noi();
 }
-addEventListener("hashchange", () => { if (/^#[\w-]{22}\./.test(location.hash)) vao(); });
+addEventListener("hashchange", () => { if (/^#([\w-]{22}\.|khach=)/.test(location.hash)) vao(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => 0);
 vao();
