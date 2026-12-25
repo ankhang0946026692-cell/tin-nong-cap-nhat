@@ -139,6 +139,7 @@ function xem() {
   out.push(h("div", { class: "card" }, h("div", { class: "row between" }, h("div", { class: "grow" }, h("h2", {}, S.work_vn || "Chưa rõ"), h("div", { class: "small muted" }, S.job ? S.job : S.open ? `Còn ${S.open} việc chờ` : "Không có việc nào đang chờ")),
     h("div", { style: "text-align:right" }, h("b", {}, `${S.posts}/${S.limit}`), h("div", { class: "small muted" }, "bài hôm nay"))),
     S.acc ? h("div", { class: "small muted" }, `Nick đang chọn trên máy tính: ${S.acc}`) : null,
+    (S.nicks || []).length > 1 ? h("ul", { class: "err" }, S.nicks.map((n) => h("li", {}, h("b", {}, n.n), h("span", { class: "small " + ({ run: "green", pause: "red" }[n.st] || "muted") }, ({ run: `Đang làm: ${n.at || "…"}`, rest: "Nghỉ giữa các bài", stagger: "Chờ lệch giờ với nick khác", group: "Nick khác vừa đăng nhóm này, chờ ít phút", pause: "Đang dừng để an toàn", wait: "Chờ tới lượt" })[n.st] + (n.until && n.st !== "run" ? `, đến ${khi(n.until)}` : "") + ` · còn ${n.left} việc`)))) : null,
     S.login_ok === false ? h("p", { class: "small amber" }, `Tài khoản ${S.acc} cần đăng nhập lại trên máy tính.`) : null,
     S.paused ? btn("Chạy tiếp", async () => { await link.cmd("pause", { on: false }); toast("App chạy tiếp."); }, "go", "play")
       : S.open || S.comment_run ? btn("Dừng tất cả", async () => { await link.cmd("pause", { on: true }); toast("Đã nhận lệnh. App dừng sau bài đang làm dở."); }, "stop", "pause") : null));
