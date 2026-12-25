@@ -82,3 +82,6 @@ ol{list-style:none;padding:0;counter-reset:b}ol li{counter-increment:b;display:g
 /* anh van phong */
 .hero,.hero.thap{padding-top:78%}.hero h1{font-size:32px}
 .hero>img{-webkit-mask:linear-gradient(#000 60%,#0005 84%,#0000 99%);mask:linear-gradient(#000 60%,#0005 84%,#0000 99%)}
+/* anh chu app tu tai len: hien tron anh, khong de chu len */
+.hero.rieng{padding:0 0 18px;gap:16px}.hero.rieng>img{position:static;-webkit-mask:none;mask:none}.hero.rieng .hai{padding:0 18px}
+.hero.rieng h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
