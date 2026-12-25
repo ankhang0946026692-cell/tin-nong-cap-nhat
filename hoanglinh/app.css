@@ -79,3 +79,4 @@ ol{list-style:none;padding:0;counter-reset:b}ol li{counter-increment:b;display:g
 .tai .cho{display:grid;place-items:center;font-weight:700}
 .chon{border:2px dashed #8d867e;border-radius:12px;min-height:92px;display:grid;place-content:center;justify-items:center;text-align:center;cursor:pointer;gap:2px;padding:8px}.chon input{position:absolute;opacity:0;width:1px;height:1px}.chon:focus-within{outline:3px solid var(--do)}
 #toast{position:fixed;left:16px;right:16px;bottom:92px;margin:auto;max-width:340px;background:var(--ink);color:#fff;padding:13px 16px;border-radius:10px;font-weight:600;font-size:15px;text-align:center;z-index:9;box-shadow:0 6px 24px #0006}#toast:empty{display:none}
+.bao .b2{background:#fff}.bao{background:var(--soft);border-radius:12px;padding:16px;display:grid;gap:10px}.bao ol li{grid-template-columns:26px 1fr;padding:8px 0}
