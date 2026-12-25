@@ -103,8 +103,8 @@ const DSnha = () => {
 const M = {
   '': () => {
     const loai = [...new Set(con().map(p => p.loai))], khu = [...new Set(con().map(p => p.khu))].sort((a, b) => a.localeCompare(b, 'vi')), ban = NHA.filter(p => p.tt == 'xong');
-    return `${thuNghiem()}<div class="v"><div class="hero"><img src="${esc(anhMat())}" alt="${esc(H.ten)}"><h1>${esc(H.ten)}</h1><p>${esc(H.cau)}</p><div class="hai">${goi(so3(H.dt))}${nhanZalo()}</div></div>
-    <div class="pad">${Kho.that && Kho.vao() ? nut('moi', svg(I.them) + 'Đăng sản phẩm mới') : ''}<h2>Bất động sản đang bán</h2>${loai.length > 1 ? chips('loai', [['', 'Tất cả'], ...loai], F.loai) : ''}${con().length > 1 ? `<div class="hai">${chon('khu', 'Khu vực', [['', 'Mọi khu vực'], ...khu.map(k => [k, k])])}${chon('gia', 'Mức giá', GIA)}</div>` : ''}<div id="ds">${DSnha()}</div>
+    return `${thuNghiem()}<div class="v"><div class="hero ${H.anh ? 'rieng' : ''}"><img src="${esc(anhMat())}" alt="${esc(H.ten)}"><h1>${esc(H.ten)}</h1>${H.anh ? '' : `<p>${esc(H.cau)}</p>`}<div class="hai">${goi(so3(H.dt))}${nhanZalo()}</div></div>
+    <div class="pad">${H.anh && H.cau ? `<p>${esc(H.cau)}</p>` : ''}${Kho.that && Kho.vao() ? nut('moi', svg(I.them) + 'Đăng sản phẩm mới') : ''}<h2>Bất động sản đang bán</h2>${loai.length > 1 ? chips('loai', [['', 'Tất cả'], ...loai], F.loai) : ''}${con().length > 1 ? `<div class="hai">${chon('khu', 'Khu vực', [['', 'Mọi khu vực'], ...khu.map(k => [k, k])])}${chon('gia', 'Mức giá', GIA)}</div>` : ''}<div id="ds">${DSnha()}</div>
     ${ban.length ? `<h2>Đã bán</h2><div>${ban.map(p => `<div class="muc row">${bia(p)}<div class="g"><h3>${esc(p.ten)}</h3><small>${esc(p.khu)}</small></div></div>`).join('')}</div>` : ''}
     <h2>Quy trình làm việc</h2><ol>${BUOC.map(b => `<li>${b}</li>`).join('')}</ol>${danhThiep()}</div></div>${nav()}`;
   },
@@ -127,7 +127,7 @@ const M = {
     <small>Thông tin chỉ dùng để ${esc(H.ten)} liên hệ với quý khách về nhu cầu này.</small></div></div><div class="bar">${nut('gui', 'Gửi yêu cầu', 'btn', id || '')}</div>${p ? '' : nav()}`;
   },
   xong: () => `${dauTrang('Nhà đất', '')}<div class="v"><div class="pad"><h2>Đã ghi nhận yêu cầu</h2><p>Cảm ơn quý khách. ${esc(H.ten)} sẽ liên hệ theo số điện thoại quý khách đã cung cấp.</p><p>Để được phản hồi nhanh hơn, quý khách sao chép nội dung dưới đây và gửi qua Zalo:</p><div class="chu">${esc(TIN)}</div>${nut('chep', 'Sao chép nội dung', 'b2', TIN)}${nhanZalo('Mở Zalo')}${goi()}</div></div>`,
-  'lien-he': () => `${thuNghiem()}<div class="v"><div class="hero thap"><img src="${esc(anhMat())}" alt="${esc(H.ten)}"><h1>${esc(H.ten)}</h1><div class="hai">${goi(so3(H.dt))}${nhanZalo()}</div></div><div class="pad">${danhThiep()}<h2>Giới thiệu</h2><p class="loi">${esc(H.gioiThieu)}</p>
+  'lien-he': () => `${thuNghiem()}<div class="v"><div class="hero thap ${H.anh ? 'rieng' : ''}"><img src="${esc(anhMat())}" alt="${esc(H.ten)}"><h1>${esc(H.ten)}</h1><div class="hai">${goi(so3(H.dt))}${nhanZalo()}</div></div><div class="pad">${danhThiep()}<h2>Giới thiệu</h2><p class="loi">${esc(H.gioiThieu)}</p>
     ${H.khuVuc || H.congTy || H.chungChi ? `<dl>${[['Khu vực hoạt động', H.khuVuc], ['Đơn vị công tác', H.congTy], ['Chứng chỉ hành nghề', H.chungChi]].filter(x => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}
     ${Kho.that && !matchMedia('(display-mode: standalone)').matches ? `<h2>Lưu ứng dụng vào điện thoại</h2>${cai ? nut('cai', 'Lưu ra màn hình chính', 'b2') : ''}<p><b>Android:</b> mở bằng Chrome, bấm dấu ba chấm, chọn Thêm vào màn hình chính.</p><p><b>iPhone:</b> mở bằng Safari, bấm Chia sẻ, chọn Thêm vào MH chính.</p>` : ''}
     <h2>Dành cho chủ ứng dụng</h2>${nutChu()}
