@@ -46,10 +46,14 @@ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 const nhung = /Zalo|FBAN|FBAV|Instagram|TikTok|Line\//i.test(navigator.userAgent);
 const tenMay = () => ios ? (/iPad/.test(navigator.userAgent) ? "iPad" : "iPhone") : ((navigator.userAgent.match(/Android[^;]*; ([^;)]+)/) || [])[1] || "").replace(/ Build.*/, "").replace(/^K$/, "").trim() || (/Android/.test(navigator.userAgent) ? "Điện thoại Android" : "Trình duyệt máy tính");
 
-/* iPhone: app ngoài màn hình chính không dùng chung bộ nhớ với Safari, nên giữ chìa ngay trong đường link được lưu ra màn hình. */
+/* iPhone: app ngoài màn hình chính không dùng chung bộ nhớ với Safari, nên giữ chìa ngay trong đường link được lưu ra màn hình.
+   Trang phải KHÔNG có manifest ngay từ đầu: Safari đọc manifest lúc tải trang rồi lưu start_url (không có chìa), gỡ sau là muộn. */
+if (!ios) document.head.append(h("link", { rel: "manifest", href: "manifest.webmanifest" }));
+const KBO = "dieukhien-bo";                                  // chìa đã bỏ: biểu tượng cũ mở lên không thêm lại
+let daBo = [];
+try { daBo = JSON.parse(localStorage.getItem(KBO)) || []; } catch (e) { daBo = []; }
 function linkIphone() {
   if (!ios) return;
-  $("#mf")?.remove();
   const m = mays[chon];
   if (m) history.replaceState(null, "", "#k=" + Noi.b64e(new TextEncoder().encode(JSON.stringify({ room: m.room, id: m.id, key: m.key, pc: m.pc || "" }))));
 }
@@ -69,7 +73,7 @@ function noi() {
   });
   link.open(); ve();
 }
-function bo(i) { mays.splice(i, 1); luu(); chon = 0; if (ios) history.replaceState(null, "", location.pathname); if (link) link.close(); link = null; noi(); }
+function bo(i) { const [cu] = mays.splice(i, 1); if (cu) { daBo = [...daBo, cu.id].slice(-20); try { localStorage.setItem(KBO, JSON.stringify(daBo)); } catch (e) { /* ẩn danh */ } } luu(); chon = 0; if (ios) history.replaceState(null, "", location.pathname); if (link) link.close(); link = null; noi(); }
 setInterval(() => { if (!document.hidden && link && link.joined) link.hi(!S); dau(); }, 15000);
 setInterval(dau, 3000);
 document.addEventListener("visibilitychange", () => { if (!link || link.may.ticket) return; if (document.hidden) link.raw(link.may.id, link.key, { k: "bye" }); else if (link.joined && link.ws && link.ws.readyState === 1 && Date.now() - link.heard < 20000) link.hi(true); else { link.drop(); link.back = 1500; link.open(); } });
@@ -108,7 +112,7 @@ function veTab(live) {
 }
 const chuaNoi = () => h("div", { class: "card hello" }, h("img", { src: "media/icon-192.png", alt: "" }), h("h1", {}, "Điều khiển FB Auto Post"),
   h("p", { class: "muted" }, "Điện thoại này chưa nối với máy tính nào."),
-  h("ol", {}, h("li", {}, "Trên máy tính, mở FB Auto Post."), h("li", {}, "Vào mục Điều khiển từ xa, bấm Hiện mã QR để nối."), h("li", {}, "Dùng Camera của điện thoại quét mã đó.")));
+  h("ol", {}, h("li", {}, "Trên máy tính, mở FB Auto Post."), h("li", {}, "Vào mục Điều khiển từ xa, bấm Hiện mã QR để nối."), h("li", {}, "Bấm nút bên dưới rồi đưa điện thoại vào mã đó.")), btn("Quét mã QR", quet));
 
 const matMay = () => h("div", { class: "card warn", id: "mat", hidden: true }, h("h2", {}, "Không thấy máy tính"),
   h("p", { class: "muted" }, "Số liệu bên dưới là lần cuối nhận được. Kiểm tra máy tính ở nhà có đang bật, có mạng và app FB Auto Post có đang mở không."),
@@ -328,15 +332,54 @@ function cai() {
     h("p", { class: "small muted", style: "text-align:center" }, `Hoàng Phúc Media · Zalo 094.602.6692${S ? " · app " + S.v : ""}`)].filter(Boolean);
 }
 
+// ---------------------------------------------------------------- quét mã ngay trong trang
+let napQR = null;
+const thuVienQR = () => napQR || (napQR = new Promise((ok, no) => document.head.append(h("script", { src: "jsqr.js", onload: () => ok(window.jsQR), onerror: () => { napQR = null; no(new Error("Chưa tải được phần quét mã. Kiểm tra mạng rồi bấm lại.")); } }))));
+const maNoi = (t) => (t || "").match(/#([\w-]{22})\.([\w-]{22})$/);
+function docAnh(nguon, w, ht, cv) {
+  const k = Math.min(1, 900 / Math.max(w, ht)); cv.width = Math.round(w * k); cv.height = Math.round(ht * k);
+  const c = cv.getContext("2d", { willReadFrequently: true }); c.drawImage(nguon, 0, 0, cv.width, cv.height);
+  const r = window.jsQR(c.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height);
+  return r ? r.data : null;
+}
+async function quet() {
+  await thuVienQR();
+  const cv = document.createElement("canvas"), nhac = h("p", { class: "muted", role: "status" }, "Đưa camera vào mã QR trên màn hình máy tính.");
+  let song = null, chay = true;
+  const dong = () => { chay = false; if (song) song.getTracks().forEach((t) => t.stop()); };
+  const thay = (t) => { const q = maNoi(t); if (!q) { nhac.textContent = "Đây không phải mã của FB Auto Post. Hãy quét mã trong mục Điều khiển từ xa."; return false; } dong(); ghep(q[1], q[2], true); return true; };
+  const card = (...k) => $("#main").replaceChildren(h("div", { class: "card hello" }, h("h1", {}, "Quét mã QR"), ...k, btn("Quay lại", async () => { dong(); ve(); }, "line")));
+  try {
+    song = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+  } catch (e) {                                              // không cho dùng camera: chụp 1 tấm ảnh mã QR
+    const f = h("input", { type: "file", accept: "image/*", capture: "environment", hidden: true, onchange: async () => {
+      const a = f.files[0]; f.value = ""; if (!a) return;
+      const u = URL.createObjectURL(a), im = new Image();
+      try { im.src = u; await im.decode(); const t = docAnh(im, im.naturalWidth, im.naturalHeight, cv); if (t) thay(t); else nhac.textContent = "Chưa đọc được mã trong ảnh. Hãy chụp gần và rõ hơn."; } catch (x) { nhac.textContent = "Không mở được ảnh này. Hãy chụp lại."; } finally { URL.revokeObjectURL(u); }
+    } });
+    nhac.textContent = "Trang chưa được dùng camera. Bấm nút dưới đây để chụp ảnh mã QR trên màn hình máy tính.";
+    card(nhac, f, btn("Chụp ảnh mã QR", async () => f.click())); return;
+  }
+  const v = h("video", { class: "cam", playsinline: true, muted: true, autoplay: true }); v.muted = true; v.srcObject = song;
+  card(v, nhac); v.play().catch(() => 0);
+  const vong = () => {
+    if (!chay) return;
+    if (!v.isConnected) { dong(); return; }
+    if (v.readyState >= 2 && v.videoWidth) { const t = docAnh(v, v.videoWidth, v.videoHeight, cv); if (t && thay(t)) return; }
+    setTimeout(vong, 180);
+  };
+  vong();
+}
+
 // ---------------------------------------------------------------- quét mã lần đầu
-function ghep(room, ticket) {
+function ghep(room, ticket, ngay) {
   const card = h("div", { class: "card hello" }), xong = (...k) => card.replaceChildren(h("img", { src: "media/icon-192.png", alt: "" }), ...k);
   $("#top").hidden = $("#tabs").hidden = true; $("#main").replaceChildren(card);
   const batDau = async () => {
     const m = { room, id: Noi.b64e(Noi.rand(16)), key: Noi.b64e(Noi.rand(32)), ticket };
     xong(h("h1", {}, "Đang nối…"), h("p", { class: "muted" }, "Giữ nguyên màn hình này vài giây."));
     let lan = 0, tm = null, l = null;
-    const hong = () => { clearInterval(tm); l.close(); xong(h("h1", {}, "Chưa nối được"), h("p", { class: "muted" }, "Mã có thể đã hết hạn hoặc đã dùng rồi. Trên máy tính bấm Hiện mã QR để nối lần nữa rồi quét lại."), mays.length ? btn("Về màn hình chính", async () => noi(), "line") : null); };
+    const hong = () => { clearInterval(tm); l.close(); xong(h("h1", {}, "Chưa nối được"), h("p", { class: "muted" }, "Mã có thể đã hết hạn hoặc đã dùng rồi. Trên máy tính bấm Hiện mã QR để nối lần nữa rồi quét lại."), btn("Quét lại mã QR", quet), mays.length ? btn("Về màn hình chính", async () => noi(), "line") : null); };
     const thu = () => { if (++lan > 8) return hong(); if (l.joined) { l.pair(tenMay()); l.hi(true); } };
     l = new Noi.Link(m, (k) => {
       if (k === "joined") { l.pair(tenMay()); return; }
@@ -348,6 +391,7 @@ function ghep(room, ticket) {
     });
     l.open(); tm = setInterval(thu, 3000);
   };
+  if (ngay) { batDau(); return; }
   xong(h("h1", {}, "Nối với máy tính"), h("p", { class: "muted" }, nhung ? "Trang đang mở bên trong một app khác nên lần sau khó tìm lại. Hãy dùng Camera của điện thoại quét lại mã QR để mở bằng trình duyệt." : "Điện thoại này sẽ xem được tiến độ và ra lệnh cho FB Auto Post trên máy tính vừa quét mã."),
     btn(nhung ? "Vẫn nối ở đây" : "Nối điện thoại này", batDau, nhung ? "line" : ""));
 }
@@ -355,7 +399,7 @@ function vao() {
   const x = location.hash.slice(1), q = x.match(/^([\w-]{22})\.([\w-]{22})$/);
   if (q) { if (link) link.close(); link = null; ghep(q[1], q[2]); return; }
   if (x.startsWith("k=")) {
-    try { const m = JSON.parse(new TextDecoder().decode(Noi.b64d(x.slice(2)))); if (m.room && m.id && m.key) { const i = mays.findIndex((v) => v.id === m.id); if (i < 0) { mays.push(m); luu(); chon = mays.length - 1; } else chon = i; } } catch (e) { /* link hỏng */ }
+    try { const m = JSON.parse(new TextDecoder().decode(Noi.b64d(x.slice(2)))); if (m.room && m.id && m.key && !daBo.includes(m.id) && !mays.some((v) => v.room === m.room && v.id !== m.id)) { const i = mays.findIndex((v) => v.id === m.id); if (i < 0) { mays.push(m); luu(); chon = mays.length - 1; } else chon = i; } } catch (e) { /* link hỏng */ }
   }
   noi();
 }
