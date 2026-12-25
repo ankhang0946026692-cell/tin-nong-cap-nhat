@@ -99,6 +99,28 @@ const DSnha = () => {
   return `<h3>${l.length} bất động sản</h3>` + (l.map(the).join('') || `<p>Chưa có sản phẩm đúng tiêu chí này. Quý khách để lại nhu cầu, ${esc(H.ten)} sẽ liên hệ khi có căn phù hợp.</p><div class="hai">${nut('boLoc', 'Bỏ bộ lọc', 'b2')}<a class="btn" href="#hen">Để lại nhu cầu</a></div>`);
 };
 
+// ---- Báo khách mới về điện thoại ----
+let BAO = ''; // bat | tat | chan | iphone | cu | trinhduyet
+const laZalo = () => /zalo/i.test(navigator.userAgent), laIP = () => /iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1;
+const kenh = async () => { const r = await navigator.serviceWorker.getRegistration(); return r ? r.pushManager.getSubscription() : null; };
+const xemBao = async () => {
+  if (!Kho.that || !Kho.vao()) return BAO = '';
+  if (!('PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator)) return BAO = !laIP() ? 'trinhduyet' : matchMedia('(display-mode: standalone)').matches || navigator.standalone ? 'cu' : 'iphone';
+  if (Notification.permission == 'denied') return BAO = 'chan';
+  const k = await kenh().catch(() => null);
+  if (k && Notification.permission == 'granted') { BAO = 'bat'; Kho.luuMay(k).catch(() => {}); } else BAO = 'tat';
+  return BAO;
+};
+const boBao = async () => { const k = 'serviceWorker' in navigator && await kenh(); if (k) { await Kho.boMay(k.endpoint); await k.unsubscribe(); } return true; };
+const khungBao = () => !BAO ? '' : `<div class="bao">${{
+  bat: `<h3>Báo khách mới: đang bật</h3><p>Khách gửi yêu cầu là điện thoại này hiện tin ngay.</p><div class="hai">${nut('thuBao', 'Gửi thử', 'b2')}${nut('tatBao', 'Tắt', 'b2')}</div>`,
+  tat: `<h3>Nhận tin khi có khách mới</h3><p>Khách gửi yêu cầu là điện thoại này hiện tin ngay, không cần mở ứng dụng.</p>${nut('batBao', 'Bật báo khách mới')}`,
+  chan: '<h3>Điện thoại đang chặn thông báo</h3><p>Mở Cài đặt của điện thoại, tìm ứng dụng này trong mục Thông báo rồi bật lên.</p>',
+  cu: '<h3>Chưa báo được khách mới</h3><p>iPhone cần cập nhật iOS 16.4 trở lên. Vào Cài đặt, Cài đặt chung, Cập nhật phần mềm.</p>',
+  iphone: `<h3>Nhận tin khi có khách mới</h3><p>iPhone chỉ báo khi ứng dụng nằm ngoài màn hình chính:</p><ol>${laZalo() ? '<li>Bấm dấu ba chấm góc trên, chọn mở bằng Safari.</li>' : ''}<li>Trong Safari, bấm Chia sẻ, chọn Thêm vào MH chính.</li><li>Mở ứng dụng từ biểu tượng vừa tạo, vào Liên hệ, bấm Chủ app đăng nhập.</li><li>Bấm Bật báo khách mới.</li></ol>`,
+  trinhduyet: `<h3>Nhận tin khi có khách mới</h3><p>${laZalo() ? 'Zalo không hiện được thông báo của ứng dụng. Bấm dấu ba chấm góc trên, mở bằng Chrome, rồi đăng nhập và bấm Bật báo khách mới.' : 'Trình duyệt này không hỗ trợ thông báo. Mở ứng dụng bằng Chrome, rồi đăng nhập và bấm Bật báo khách mới.'}</p>`
+}[BAO]}</div>`;
+
 // ---- Màn hình ----
 const M = {
   '': () => {
@@ -135,7 +157,7 @@ const M = {
 
   // ---- Phần của chủ app ----
   'dang-nhap': () => `${dauTrang('Nhà đất', '')}<div class="v"><div class="pad"><h2>Đăng nhập quản lý</h2><p>Dành cho chủ ứng dụng để đăng và chỉnh sửa sản phẩm.</p>${o('DN.email', 'Email', 'type="email" autocomplete="username"')}${o('DN.pass', 'Mật khẩu', 'type="password" autocomplete="current-password"')}${nut('dangNhap', 'Đăng nhập')}</div></div>`,
-  ql: () => `<div class="v"><div class="pad"><h2>Sản phẩm của tôi</h2>${nut('moi', svg(I.them) + 'Đăng sản phẩm mới')}<div class="hai"><a class="b2" href="#ql-khach">Khách hẹn${KH.some(k => !k.xong) ? ` <span class="n">${KH.filter(k => !k.xong).length}</span>` : ''}</a><a class="b2" href="#ql-hoso">Hồ sơ</a></div>
+  ql: () => `<div class="v"><div class="pad"><h2>Sản phẩm của tôi</h2>${nut('moi', svg(I.them) + 'Đăng sản phẩm mới')}<div class="hai"><a class="b2" href="#ql-khach">Khách hẹn${KH.some(k => !k.xong) ? ` <span class="n">${KH.filter(k => !k.xong).length}</span>` : ''}</a><a class="b2" href="#ql-hoso">Hồ sơ</a></div>${khungBao()}
     <div>${NHA.map(p => `<div class="muc"><div class="row">${bia(p)}<div class="g"><h3>${esc(p.ten)}</h3><span class="gia" style="font-size:18px">${tien(p.gia)}</span></div><span class="tt ${p.tt}">${TT[p.tt]}</span></div><div class="hai">${nut('sua', 'Sửa', 'b2', p.id)}${nut('baiDang', 'Bài Facebook', 'b2', p.id)}</div></div>`).join('') || '<p>Chưa có sản phẩm nào. Bấm nút đỏ phía trên để đăng căn đầu tiên.</p>'}</div></div></div>${nav()}`,
   'ql-dang': () => {
     D ??= nhapMoi();
@@ -251,8 +273,21 @@ const A = {
   },
   cai: async () => { if (!cai) return; cai.prompt(); await cai.userChoice; cai = null; hien(true); },
   taiLai: async () => { await tai(); hien(true); },
-  dangNhap: async () => { if (dangGui) return; dangGui = true; const r = await thuLai(() => Kho.dangNhap(DN.email.trim(), DN.pass)); dangGui = false; if (r) { DN.pass = ''; await tai(); chuyen('ql'); } },
-  dangXuat: () => { Kho.dangXuat(); KH = []; D = null; ghiNhap(); tai().then(() => chuyen('')); },
+  dangNhap: async () => { if (dangGui) return; dangGui = true; const r = await thuLai(() => Kho.dangNhap(DN.email.trim(), DN.pass)); dangGui = false; if (r) { DN.pass = ''; await tai(); await xemBao(); chuyen('ql'); } },
+  batBao: async () => {
+    if (dangGui) return; dangGui = true;
+    // Xin quyền ngay trong cú bấm: iPhone không cho hỏi trễ hơn
+    const q = await Notification.requestPermission(); 
+    if (q == 'granted' && await thuLai(async () => {
+      const r = await navigator.serviceWorker.ready, o = {userVisibleOnly: true, applicationServerKey: await Kho.khoaBao()};
+      const k = await r.pushManager.subscribe(o).catch(async () => { await (await r.pushManager.getSubscription())?.unsubscribe(); return r.pushManager.subscribe(o).catch(() => { throw new Error('Điện thoại chưa đăng ký nhận báo được, vui lòng thử lại'); }); });
+      await Kho.luuMay(k); await Kho.thuBao(k.endpoint);
+    }, 'Đã bật, tin thử sẽ hiện trong ít giây')) BAO = 'bat'; else await xemBao();
+    dangGui = false; hien(true);
+  },
+  thuBao: async () => { const k = await kenh(); if (!k) { await xemBao(); return hien(true); } thuLai(() => Kho.thuBao(k.endpoint), 'Đã gửi tin thử'); },
+  tatBao: async () => { if (await thuLai(boBao, 'Đã tắt báo khách mới')) { await xemBao(); hien(true); } },
+  dangXuat: async () => { await boBao().catch(() => {}); Kho.dangXuat(); BAO = ''; KH = []; D = null; ghiNhap(); tai().then(() => chuyen('')); },
   doiMK: async () => { if (DN.moi.length < 10) return bao('Mật khẩu cần ít nhất 10 ký tự'); if (await thuLai(() => Kho.doiMatKhau(DN.moi), 'Đã đổi mật khẩu')) { DN.moi = ''; hien(true); } },
   moi: () => { if (D?.id) { D = null; } di('ql-dang'); },
   sua: v => { const p = NHA.find(x => x.id == v), ty = p.gia >= 1000; D = {...nhapMoi(), ...structuredClone(p), donVi: ty ? 'tỷ' : 'triệu', gia: String(ty ? p.gia / 1000 : p.gia).replace('.', ',')}; for (const k of ['dt', 'ngang', 'dai', 'duong']) D[k] = String(D[k] ?? '').replace('.', ','); ghiNhap(); di('ql-dang'); },
@@ -297,6 +332,11 @@ document.addEventListener('change', async e => {
 addEventListener('hashchange', () => hien());
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); cai = e; if (location.hash == '#lien-he') hien(true); });
 
+// Bấm vào tin báo, hoặc quay lại ứng dụng: lấy khách mới
+const layKhach = async () => { if (!Kho.that || !Kho.vao()) return; const k = await Kho.khach().catch(() => null); if (k) { KH = k; if (['#ql', '#ql-khach'].includes(location.hash)) hien(true); } };
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (e.data == 'khach') { await layKhach(); di('ql-khach'); } else if (e.data == 'moi') layKhach(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) layKhach(); });
+
 // ---- Khởi động ----
 const tai = async () => {
   const [a, b, c] = await Promise.allSettled([Kho.nha(), Kho.hoSo(), Kho.vao() ? Kho.khach() : []]);
@@ -307,6 +347,7 @@ const tai = async () => {
   hien();
   if (!Kho.that && !Kho.doc('vidu')) { const co = await Kho.nha().catch(() => []); if (!co.length) for (const p of VIDU) await Kho.luuNha(p).catch(() => {}); Kho.ghi('vidu', 1); }
   await tai(); hien(true);
-  if (Kho.that && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (Kho.that && 'serviceWorker' in navigator) await navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (await xemBao()) hien(true);
 })();
 }

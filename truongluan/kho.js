@@ -99,6 +99,10 @@ const Kho = (() => {
     khach: async () => (await goi(`/rest/v1/khach?select=*&${cua}&order=luc.desc&limit=300`)).map(k => ({...k, luc: Date.parse(k.luc)})),
     themKhach: k => goi('/rest/v1/khach', {method: 'POST', than: {app, ...k}, them: im}),
     suaKhach: (id, xong) => mot(`/rest/v1/khach?${cua}&id=eq.${id}`, {method: 'PATCH', than: {xong}}),
+    khoaBao: async () => { const s = (await goi('/functions/v1/bao-khach', {method: 'POST', than: {op: 'khoa'}})).khoa; return Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); },
+    luuMay: k => { const j = k.toJSON(); return goi('/rest/v1/rpc/luu_may', {method: 'POST', than: {a: app, e: j.endpoint, k: j.keys.p256dh, m: j.keys.auth}}); },
+    boMay: e => goi('/rest/v1/rpc/bo_may', {method: 'POST', than: {a: app, e}}),
+    thuBao: async endpoint => { if (!(await goi('/functions/v1/bao-khach', {method: 'POST', than: {op: 'thu', endpoint}})).gui) throw loi('Chưa gửi được tin thử, vui lòng thử lại'); },
     xoaKhach: id => mot(`/rest/v1/khach?${cua}&id=eq.${id}`, {method: 'DELETE'}),
     taiLen: async (blob, duoi, tien) => {
       const ten = `${app}/${ma()}.${duoi}`, h = await dau();
