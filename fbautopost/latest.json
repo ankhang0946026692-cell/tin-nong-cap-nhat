@@ -1,13 +1,14 @@
 {
  "app": "fbautopost",
- "version": "5.18.0",
- "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.18.0.zip",
- "sha256": "53495e459f3bfa0535241f56b85872404d108e256110ae424eb85febaec75437",
- "size": 493443,
+ "version": "5.18.1",
+ "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.18.1.zip",
+ "sha256": "5e883d7ee638b5b5cf405a8ac239ac21d52f1480dae39a952dcd55f1ac813604",
+ "size": 495345,
  "published": "2026-12-25",
  "changelog": [
+  "Bot Telegram báo về điện thoại an toàn hơn, ai đã kết nối không phải quét lại",
   "Điều khiển app từ điện thoại: xem tiến độ, dừng, chạy tiếp, đăng bài kèm ảnh, thêm nick",
-  "Nhiều nick đăng cùng lúc, mỗi nick một trình duyệt riêng (bật ở mục Chiến dịch)"
+  "Nhiều nick đăng cùng lúc (bật ở mục Chiến dịch)"
  ],
- "sig": "bb691f06f7130f9b7e3f2d4108c955f2c45462f02e5e41d7ed10cf858e40712fad8baee0d9be5ea3cbe83dba9f7efb486c829ec839886cc0063b6d34897e8b06"
+ "sig": "35b378bdd74a9c2dea861c49c867ec36e450d8be43251072c547b67b18bab0f71632f1eab967b03d79c69ae4cd6d4760e1f172b8c95e3e01934c02aa19c90b04"
 }
