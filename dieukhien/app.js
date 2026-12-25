@@ -34,6 +34,7 @@ function btn(text, fn, cls, icon) {
   return b;
 }
 const hm = (ts) => new Date(ts * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+const khi = (ts) => { const d = new Date(ts * 1000); return hm(ts) + (d.toDateString() === new Date().toDateString() ? "" : ` ngày ${d.getDate()}/${d.getMonth() + 1}`); };
 const dhm = (iso) => { const [d, t] = iso.split("T"), [, m, x] = d.split("-"); return `${t} ngày ${x}/${m}`; };
 
 // ---------------------------------------------------------------- máy tính đã nối
@@ -99,6 +100,7 @@ function ve() {
   dau(); veTab();
 }
 function veTab(live) {
+  if (live && tab === "dang") veCho();
   if (live && tab !== "xem") return;                       // đang soạn bài thì không vẽ lại
   const m = $("#main");
   if (tab === "xem") m.replaceChildren(...xem()); else if (tab === "dang") dang(m); else m.replaceChildren(...cai());
@@ -115,7 +117,7 @@ const matMay = () => h("div", { class: "card warn", id: "mat", hidden: true }, h
 function dot(c, active) {
   const xong = c.ok + c.bad + c.skip, pc = (n) => `width:${c.tot ? n * 100 / c.tot : 0}%`;
   const st = c.st === "run" ? (S.paused ? "Đang tạm dừng" : "Đang chạy") : { paused: "Đợt này đang tạm dừng", done: "Đã xong", cancelled: "Đã huỷ" }[c.st];
-  return h("div", { class: "card" }, h("div", {}, h("h2", {}, c.name), h("span", { class: "small muted" }, `${st} · tạo lúc ${hm(c.ts)}`)),
+  return h("div", { class: "card" }, h("div", {}, h("h2", {}, c.name), h("span", { class: "small muted" }, `${c.acc ? "Nick " + c.acc + " · " : ""}${st} · tạo lúc ${khi(c.ts)}`)),
     active ? h("div", { class: "big" }, String(c.ok), h("span", {}, ` / ${c.tot} đã xong`)) : h("div", {}, `Thành công ${c.ok}/${c.tot}`),
     h("div", { class: "bar" }, h("i", { class: "g", style: pc(c.ok) }), h("i", { class: "r", style: pc(c.bad) }), h("i", { class: "s", style: pc(c.skip) })),
     c.bad ? h("div", { class: "red" }, `${c.bad} nơi bị lỗi`) : null,
@@ -136,6 +138,7 @@ function xem() {
   if (S.alerts.length > 3) out.push(btn(`Đánh dấu đã xem cả ${S.alerts.length} cảnh báo`, () => link.cmd("ack", {}), "line"));
   out.push(h("div", { class: "card" }, h("div", { class: "row between" }, h("div", { class: "grow" }, h("h2", {}, S.work_vn || "Chưa rõ"), h("div", { class: "small muted" }, S.job ? S.job : S.open ? `Còn ${S.open} việc chờ` : "Không có việc nào đang chờ")),
     h("div", { style: "text-align:right" }, h("b", {}, `${S.posts}/${S.limit}`), h("div", { class: "small muted" }, "bài hôm nay"))),
+    S.acc ? h("div", { class: "small muted" }, `Nick đang chọn trên máy tính: ${S.acc}`) : null,
     S.login_ok === false ? h("p", { class: "small amber" }, `Tài khoản ${S.acc} cần đăng nhập lại trên máy tính.`) : null,
     S.paused ? btn("Chạy tiếp", async () => { await link.cmd("pause", { on: false }); toast("App chạy tiếp."); }, "go", "play")
       : S.open || S.comment_run ? btn("Dừng tất cả", async () => { await link.cmd("pause", { on: true }); toast("Đã nhận lệnh. App dừng sau bài đang làm dở."); }, "stop", "pause") : null));
@@ -148,19 +151,61 @@ function xem() {
 }
 
 // ---------------------------------------------------------------- đăng bài
-const B = { post: "", text: "", sel: new Set(), wall: false, q: "", cls: "" };
+const B = { post: "", text: "", sel: new Set(), wall: false, q: "", cls: "", anh: [], cho: "" };
+const NICK = "dieukhien-nick";                             // nick chọn lần trước trên điện thoại này
+const nickCu = () => { try { return localStorage.getItem(NICK) || ""; } catch (e) { return ""; } }, nhoNick = (id) => { try { localStorage.setItem(NICK, id); } catch (e) { /* chế độ ẩn danh */ } };
+async function themAnh(files, con) {
+  for (const f of files) {
+    if (B.anh.length >= con) { toast("Mỗi bài tối đa 10 ảnh.", true); return; }
+    try {                                                  // thu nhỏ để gửi nhanh qua 4G, xoay đúng chiều
+      const b = await createImageBitmap(f, { imageOrientation: "from-image" }), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = h("canvas", { width: Math.round(b.width * k), height: Math.round(b.height * k) }), g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); b.close();
+      const j = await new Promise((ok, no) => c.toBlob((x) => (x ? ok(x) : no(new Error())), "image/jpeg", 0.86));
+      B.anh.push({ id: Noi.b64e(Noi.rand(12)), blob: j, url: URL.createObjectURL(j), e: null });
+    } catch (e) { toast("Không đọc được ảnh " + f.name, true); }
+  }
+}
+async function guiAnh(x) {
+  if (x.e && x.e === link.e) return;                       // đã gửi trong lần mở app này
+  const u = new Uint8Array(await x.blob.arrayBuffer()), K = 60000, n = Math.ceil(u.length / K);
+  for (let i = 0; i < n; i++) { let s = ""; const p = u.subarray(i * K, (i + 1) * K); for (let o = 0; o < p.length; o += 8192) s += String.fromCharCode(...p.subarray(o, o + 8192)); await link.cmd("img", { id: x.id, i, n, d: btoa(s) }); }
+  x.e = link.e;
+}
+/* Máy tính đang chờ đăng nhập hoặc đang quét nhóm: hiện ngay dưới danh sách nick; xong thì tự lấy lại danh sách. */
+let dangCho = false;
+function veCho() {
+  const o = $("#dn"); if (!o || !S) return;
+  o.replaceChildren(...(S.login ? [h("div", { class: "cho" }, h("p", {}, h("span", { class: "spin" }), ` Máy tính đang mở cửa sổ Facebook cho nick ${S.login}. Hãy đăng nhập ở máy tính trong 5 phút.`), btn("Huỷ đăng nhập", () => link.cmd("acc_cancel"), "sm line"))]
+    : S.scan ? [h("div", { class: "cho" }, h("p", {}, h("span", { class: "spin" }), ` Đang lấy danh sách nhóm của nick ${S.scan}…`))] : []));
+  const c = !!(S.login || S.scan);
+  if (dangCho && !c) { const id = B.cho; if (C) layNick(id || C.acc_id).catch((e) => toast(e.message, true)); }
+  dangCho = c;
+}
+async function layNick(id) {                               // lấy lại nick + nhóm, giữ nguyên bài đang soạn
+  const cu = link, doi = !C || id !== C.acc_id, r = await link.cmd("compose", { acc_id: id }); if (cu !== link) return;
+  const cuNhom = C ? C.groups.length : 0; C = r;
+  if (doi || !cuNhom) { B.sel = new Set(r.groups.filter((g) => g.s).map((g) => g.id)); B.q = B.cls = ""; } else { const co = new Set(r.groups.map((g) => g.id)); B.sel = new Set([...B.sel].filter((i) => co.has(i))); }
+  nhoNick(r.acc_id || ""); if (tab === "dang") veTab();
+}
 async function dang(m) {
   if (!C) {
     m.replaceChildren(matMay(), h("div", { class: "card hello" }, h("p", { class: "muted" }, "Đang lấy bài và danh sách nhóm từ máy tính…"))); dau();
     const cu = link;
-    try { const r = await link.cmd("compose"); if (cu !== link) return; C = r; B.sel = new Set(r.groups.filter((g) => g.s).map((g) => g.id)); B.wall = r.wall; const p = r.posts[0]; B.post = p ? p.id : ""; B.text = p ? p.text : ""; }
+    try { const r = await link.cmd("compose", nickCu() ? { acc_id: nickCu() } : {}).catch((e) => { if (!/không còn trong app/.test(e.message)) throw e; nhoNick(""); return link.cmd("compose"); }); if (cu !== link) return; C = r; B.sel = new Set(r.groups.filter((g) => g.s).map((g) => g.id)); B.wall = r.wall; const p = r.posts[0]; B.post = p ? p.id : ""; B.text = p ? p.text : ""; }
     catch (e) { if (tab === "dang" && cu === link) m.replaceChildren(matMay(), h("div", { class: "card" }, h("p", {}, e.message), btn("Thử lại", async () => veTab(), "line", "redo"))); dau(); return; }
     if (tab !== "dang") return;
   }
   const ta = h("textarea", { "aria-label": "Nội dung bài", placeholder: "Viết nội dung bài đăng…", value: B.text, oninput: () => { B.text = ta.value; nut(); } });
   const media = h("p", { class: "small muted" }), gl = h("div", { class: "gl" }), dem = h("span", { class: "small muted" }), chips = h("div", { class: "chips" }), loai = h("div", { class: "chips" });
   const gui = btn("Đăng", dangNgay, "send", "send"), nhan = gui.lastChild;
-  const nut = () => { const n = B.sel.size + (B.wall ? 1 : 0), p = bai(); nhan.textContent = n ? `Đăng vào ${n} nơi` : "Chọn nhóm để đăng"; gui.disabled = !n || !(B.text.trim() || (p && p.media)); dem.textContent = `Đã chọn ${B.sel.size}/${C.groups.length}`; };
+  const nut = () => { const n = B.sel.size + (B.wall ? 1 : 0), p = bai(), co = B.text.trim() || (p && p.media) || B.anh.length; nhan.textContent = !n ? "Chọn nhóm để đăng" : !co ? "Viết nội dung để đăng" : "Đăng lên " + noiDang(); gui.disabled = !n || !co; dem.textContent = `Đã chọn ${B.sel.size}/${C.groups.length}`; };
+  const noiDang = () => [B.sel.size ? `${B.sel.size} nhóm` : "", B.wall ? "tường cá nhân" : ""].filter(Boolean).join(" + ");
+  const anh = h("div", { class: "anh" });
+  const veAnh = () => {
+    if (!C.imgs) return;
+    const f = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: async () => { await themAnh([...f.files], C.imgs - ((bai() || {}).media || 0)); veAnh(); nut(); } });
+    anh.replaceChildren(...B.anh.map((x) => h("div", { class: "a" }, h("img", { src: x.url, alt: "Ảnh đã chọn" }), h("button", { "aria-label": "Bỏ ảnh này", onclick: () => { URL.revokeObjectURL(x.url); B.anh = B.anh.filter((y) => y !== x); veAnh(); nut(); } }, "×"))), h("button", { class: "them", onclick: () => f.click() }, "+ Thêm ảnh"), f);
+  };
   const bai = () => C.posts.find((p) => p.id === B.post);
   const veBai = () => {
     chips.replaceChildren(...[...C.posts, { id: "", name: "Viết bài mới", text: "" }].map((p) => h("button", { class: "chip" + (p.id === B.post ? " on" : ""), onclick: async () => {
@@ -169,7 +214,7 @@ async function dang(m) {
       B.post = p.id; B.text = ta.value = p.text; veBai();
     } }, p.name)));
     const p = bai();
-    media.textContent = p && p.media ? `Kèm ${p.media} ảnh/video đã lưu trong bài này.` : p && p.link ? "" : "Bài này không có ảnh. Muốn có ảnh thì lưu bài kèm ảnh trên máy tính trước.";
+    media.textContent = p && p.media ? `Kèm ${p.media} ảnh/video đã lưu trong bài này.` : p && p.link ? "" : C.imgs ? "" : "Bài này không có ảnh. Muốn có ảnh thì lưu bài kèm ảnh trên máy tính trước.";
     if (p && p.link) media.textContent += ` Kèm link: ${p.link}`;
     nut();
   };
@@ -182,26 +227,49 @@ async function dang(m) {
   };
   const veLoai = () => loai.replaceChildren(...[["", "Tất cả"], ...Object.entries(C.classes).filter(([k]) => C.groups.some((g) => g.c === k))].map(([k, t]) => h("button", { class: "chip" + (B.cls === k ? " on" : ""), onclick: () => { B.cls = k; veLoai(); veNhom(); } }, t)));
   async function dangNgay() {
-    const n = B.sel.size + (B.wall ? 1 : 0);
-    if (!(await ask(`Đăng vào ${n} nơi?`, `Tài khoản: ${C.acc}\n\n${B.text.trim().slice(0, 300) || "(chỉ có ảnh/video)"}`, "Đăng ngay"))) return;
-    const a = { post: B.post, text: B.text, groups: [...B.sel], wall: B.wall, acc: C.acc };
+    if (!(await ask(`Đăng lên ${noiDang()}?`, `Nick: ${C.acc}${B.anh.length ? `\nẢnh từ điện thoại: ${B.anh.length}` : ""}\n\n${B.text.trim().slice(0, 300) || "(chỉ có ảnh/video)"}`, "Đăng ngay"))) return;
+    const a = { post: B.post, text: B.text, groups: [...B.sel], wall: B.wall, acc: C.acc, acc_id: C.acc_id, imgs: B.anh.map((x) => x.id) };
+    try { for (const [i, x] of B.anh.entries()) { nhan.textContent = `Đang gửi ảnh ${i + 1}/${B.anh.length}…`; await guiAnh(x); } } finally { nut(); }
     let r = await link.cmd("post", a);
     if (r.need_confirm) {
       if (!(await sheet("App thấy có rủi ro", h("ul", { class: "err" }, r.warnings.map((w) => h("li", {}, w))), [{ t: "Quay lại sửa", v: false }, { t: "Vẫn đăng", v: true, cls: "line" }]))) return;
       r = await link.cmd("post", { ...a, confirm_risk: true });
     }
     toast(r.paused ? `Đã xếp ${r.n} nơi, nhưng app đang tạm dừng. Bấm Chạy tiếp để đăng.` : `Máy tính bắt đầu đăng ${r.n} nơi.`);
+    B.anh.forEach((x) => URL.revokeObjectURL(x.url)); B.anh = [];
     C = null; tab = "xem"; ve(); scrollTo(0, 0);
   }
-  m.replaceChildren(matMay(),
-    h("div", { class: "card" }, h("h2", {}, "1. Chọn bài"), chips, ta, media),
-    h("div", { class: "card" }, h("div", { class: "row between" }, h("h2", {}, "2. Chọn nhóm"), dem),
-      h("p", { class: "small muted" }, `Tài khoản đang dùng trên máy tính: ${C.acc || "chưa có"}`),
+  const nicks = C.accs || null, so = nicks ? 1 : 0;
+  const doiNick = async (x) => {
+    if (x.id === C.acc_id || nk.dataset.ban) return;
+    nk.dataset.ban = "1";
+    try { await layNick(x.id); }
+    catch (e) { toast(e.message, true); } finally { delete nk.dataset.ban; }
+  };
+  const nk = h("div", { class: "nicks" }, (nicks || []).map((x) => h("button", { class: "nick" + (x.id === C.acc_id ? " on" : ""), "aria-pressed": String(x.id === C.acc_id), onclick: (e) => { e.currentTarget.style.opacity = ".6"; doiNick(x).finally(() => { e.target.closest(".nick").style.opacity = ""; }); } }, h("span", { class: "o" }),
+    h("span", { class: "grow" }, h("b", {}, x.n), h("span", { class: "small " + (x.ok && !x.stop ? "muted" : "amber") }, !x.ok ? "Cần đăng nhập lại trên máy tính" : x.stop ? "Đang dừng để an toàn" : `${x.g} nhóm · hôm nay ${x.p}/${C.limit} bài`)))));
+  const nay = nicks && nicks.find((x) => x.id === C.acc_id);
+  const viec = async (c, a) => { await link.cmd(c, a); link.hi(true); };
+  const them = async () => {
+    const o = h("input", { type: "text", maxlength: 60, placeholder: "VD: Nick bán hàng 2", "aria-label": "Tên gợi nhớ cho nick" });
+    const y = await sheet("Thêm nick mới", h("div", { class: "buoc" }, h("p", { class: "muted" }, "Đặt tên cho dễ nhớ. Máy tính sẽ mở cửa sổ Facebook, bạn đăng nhập ở đó một lần. Xong app tự lấy danh sách nhóm và nick hiện ở đây."), o, h("p", { class: "small muted" }, "Cần ngồi ở máy tính để đăng nhập. Mật khẩu không đi qua điện thoại.")), [{ t: "Mở đăng nhập trên máy tính", v: true }, { t: "Để sau", v: false, cls: "line" }]);
+    if (!y) return;
+    if (!o.value.trim()) throw new Error("Hãy đặt tên cho nick.");
+    B.cho = (await link.cmd("acc_add", { name: o.value.trim() })).id; link.hi(true);
+  };
+  m.replaceChildren(matMay(), ...(nicks ? [h("div", { class: "card" }, h("h2", {}, "1. Chọn nick để đăng"), nicks.length ? nk : h("p", { class: "muted" }, "App chưa có nick Facebook nào."), h("div", { id: "dn" }),
+      nay && !nay.ok ? btn("Đăng nhập lại nick này", async () => { B.cho = nay.id; await viec("acc_login", { id: nay.id }); }) : null, btn("Thêm nick mới", them, "line"))]
+      : [h("div", { class: "card warn" }, h("p", {}, "Muốn chọn nick và gửi ảnh từ điện thoại, hãy cập nhật app trên máy tính lên bản 5.17.1."))]),
+    h("div", { class: "card" }, h("h2", {}, `${so + 1}. Chọn bài`), chips, ta, media, anh),
+    h("div", { class: "card" }, h("div", { class: "row between" }, h("h2", {}, `${so + 2}. Chọn nhóm`), dem),
+      h("label", { class: "check" }, h("input", { type: "checkbox", checked: B.wall, onchange: (e) => { B.wall = e.target.checked; nut(); } }), `Đăng cả lên tường cá nhân của ${C.acc || "nick"}`),
+      C.groups.length ? h("p", { class: "small muted" }, `Nhóm của nick ${C.acc}`) : h("p", { class: "muted" }, `${C.acc || "Nick"} chưa có nhóm nào.`),
+      !C.groups.length && nay && nay.ok ? btn("Quét nhóm của nick này", async () => { B.cho = nay.id; await viec("acc_scan", { id: nay.id }); }, "line") : null,
       C.groups.length > 8 ? h("input", { type: "search", placeholder: "Tìm tên nhóm", "aria-label": "Tìm tên nhóm", value: B.q, oninput: (e) => { B.q = e.target.value; veNhom(); } }) : null, loai,
       h("div", { class: "btns" }, h("button", { class: "btn sm line", style: "width:100%", onclick: () => { hien().forEach((g) => B.sel.add(g.id)); veNhom(); } }, "Chọn hết"), h("button", { class: "btn sm line", style: "width:100%", onclick: () => { hien().forEach((g) => B.sel.delete(g.id)); veNhom(); } }, "Bỏ hết")),
-      gl, h("label", { class: "check" }, h("input", { type: "checkbox", checked: B.wall, onchange: (e) => { B.wall = e.target.checked; nut(); } }), "Đăng cả lên tường cá nhân")),
+      gl),
     gui);
-  veBai(); veLoai(); veNhom(); dau();
+  veBai(); veAnh(); veLoai(); veNhom(); dau(); veCho();
 }
 
 // ---------------------------------------------------------------- cài đặt
