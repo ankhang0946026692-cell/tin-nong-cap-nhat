@@ -172,10 +172,51 @@ async function guiAnh(x) {
   x.e = link.e;
 }
 /* Máy tính đang chờ đăng nhập hoặc đang quét nhóm: hiện ngay dưới danh sách nick; xong thì tự lấy lại danh sách. */
+/* Màn hình đăng nhập Facebook của máy tính, chạm và gõ ngay trên điện thoại. Chữ gõ không lưu ở điện thoại. */
+let dangMo = false;
+async function manDangNhap(ten) {
+  if (dangMo) return; dangMo = true;
+  let seq = 0, het = false, focus = "", tm = null, ban = false, loi = 0;
+  const cu = link, img = h("img", { alt: "Màn hình đăng nhập Facebook trên máy tính", draggable: "false" }), note = h("p", { class: "muted" }, "Đang mở Facebook trên máy tính…");
+  const o = h("input", { type: "text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", maxlength: 300, "aria-label": "Chữ cần gõ" }), mat = h("button", { class: "btn sm line", onclick: () => { o.type = o.type === "password" ? "text" : "password"; ten2(); } }, "Hiện"), ten2 = () => { mat.hidden = focus !== "password"; mat.textContent = o.type === "password" ? "Hiện" : "Ẩn"; };
+  const vv = window.visualViewport, vua = () => { if (!vv) return; w.style.height = vv.height + "px"; w.style.top = vv.offsetTop + "px"; w.classList.toggle("thap", vv.height < 560); };   // bàn phím hiện lên thì thu màn hình lại cho vừa
+  const dong = () => { if (vv) { vv.removeEventListener("resize", vua); vv.removeEventListener("scroll", vua); } het = true; dangMo = false; clearTimeout(tm); o.value = ""; img.removeAttribute("src"); w.remove(); document.body.style.overflow = ""; };
+  const nhan = (r) => {
+    if (r.end) { dong(); link.hi(true); return; }
+    if (r.jpg) { seq = r.seq; img.src = "data:image/jpeg;base64," + r.jpg; }
+    note.textContent = r.note || ""; note.hidden = !r.note; img.hidden = !img.getAttribute("src") || (!r.jpg && !!r.note);
+    if (r.focus !== undefined && r.focus !== focus) { focus = r.focus; o.type = focus === "password" ? "password" : "text"; ten2(); }
+    o.placeholder = focus === "password" ? "Gõ mật khẩu rồi bấm Nhập" : focus ? "Gõ vào ô đang chọn rồi bấm Nhập" : "Chạm vào ô trên màn hình trước";
+  };
+  const hoi = async () => {
+    clearTimeout(tm); if (het) return; if (cu !== link) { dong(); return; }
+    if (!ban && !document.hidden) { ban = true; try { nhan(await link.cmd("lg", { do: "view", seq })); loi = 0; } catch (e) { if (++loi > 2) { note.textContent = e.message; note.hidden = false; } } finally { ban = false; } }
+    if (!het) tm = setTimeout(hoi, 600);
+  };
+  const lam = async (a) => { try { nhan(await link.cmd("lg", { ...a, seq })); } catch (e) { toast(e.message, true); return false; } clearTimeout(tm); if (!het) tm = setTimeout(hoi, 350); return true; };
+  const nhap = async () => { if (!o.value) return; if (!focus) { toast("Hãy chạm vào ô cần gõ trên màn hình Facebook trước.", true); return; } if (await lam({ do: "type", t: o.value })) o.value = ""; };
+  let y0 = 0, x0 = 0;
+  img.addEventListener("pointerdown", (e) => { x0 = e.clientX; y0 = e.clientY; });
+  img.addEventListener("pointerup", (e) => {
+    const r = img.getBoundingClientRect(), dy = y0 - e.clientY;
+    if (Math.abs(dy) > 24) { lam({ do: "scroll", y: Math.max(-1, Math.min(1, dy / r.height)) }); return; }
+    if (Math.abs(x0 - e.clientX) > 24) return;
+    const c = h("i", { class: "cham", style: `left:${e.clientX - r.left + img.offsetLeft}px;top:${e.clientY - r.top + img.offsetTop}px` }); khung.append(c); setTimeout(() => c.remove(), 500);
+    lam({ do: "tap", x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) });
+  });
+  o.addEventListener("keydown", (e) => { if (e.key === "Enter") nhap(); });
+  const khung = h("div", { class: "khung" }, note, img), nho = (t, a) => h("button", { class: "btn sm line", onclick: () => lam(a) }, t);
+  const w = h("div", { id: "lg", role: "dialog", "aria-modal": "true", "aria-label": "Đăng nhập Facebook" },
+    h("div", { class: "row between" }, h("b", { class: "grow" }, "Đăng nhập: " + ten), btn("Huỷ", async () => { await link.cmd("acc_cancel"); dong(); link.hi(true); }, "sm line")),
+    khung, h("div", { class: "go" }, o, mat, btn("Nhập", nhap, "sm")),
+    h("div", { class: "phim" }, nho("Xoá ô", { do: "clear" }), nho("Quay lại", { do: "back" }), nho("Tải lại", { do: "reload" }), nho("Xem rộng", { do: "wide" })),
+    h("p", { class: "small muted" }, "Chạm vào ô trên màn hình, gõ chữ ở dưới rồi bấm Nhập. Chữ được mã hoá từ điện thoại tới máy tính của bạn, app không lưu mật khẩu."));
+  img.hidden = true; ten2(); document.body.append(w); if (vv) { vv.addEventListener("resize", vua); vv.addEventListener("scroll", vua); vua(); } document.body.style.overflow = "hidden"; hoi();
+}
 let dangCho = false;
 function veCho() {
   const o = $("#dn"); if (!o || !S) return;
-  o.replaceChildren(...(S.login ? [h("div", { class: "cho" }, h("p", {}, h("span", { class: "spin" }), ` Máy tính đang mở cửa sổ Facebook cho nick ${S.login}. Hãy đăng nhập ở máy tính trong 5 phút.`), btn("Huỷ đăng nhập", () => link.cmd("acc_cancel"), "sm line"))]
+  o.replaceChildren(...(S.login ? [h("div", { class: "cho" }, h("p", {}, h("span", { class: "spin" }), ` Máy tính đang mở cửa sổ Facebook cho nick ${S.login}. ${S.rlogin ? "" : "Hãy đăng nhập ở máy tính trong 5 phút."}`), S.rlogin ? btn("Mở lại màn hình đăng nhập", async () => { manDangNhap(S.login); }, "sm") : null, btn("Huỷ đăng nhập", () => link.cmd("acc_cancel"), "sm line"))]
     : S.scan ? [h("div", { class: "cho" }, h("p", {}, h("span", { class: "spin" }), ` Đang lấy danh sách nhóm của nick ${S.scan}…`))] : []));
   const c = !!(S.login || S.scan);
   if (dangCho && !c) { const id = B.cho; if (C) layNick(id || C.acc_id).catch((e) => toast(e.message, true)); }
@@ -252,13 +293,13 @@ async function dang(m) {
   const viec = async (c, a) => { await link.cmd(c, a); link.hi(true); };
   const them = async () => {
     const o = h("input", { type: "text", maxlength: 60, placeholder: "VD: Nick bán hàng 2", "aria-label": "Tên gợi nhớ cho nick" });
-    const y = await sheet("Thêm nick mới", h("div", { class: "buoc" }, h("p", { class: "muted" }, "Đặt tên cho dễ nhớ. Máy tính sẽ mở cửa sổ Facebook, bạn đăng nhập ở đó một lần. Xong app tự lấy danh sách nhóm và nick hiện ở đây."), o, h("p", { class: "small muted" }, "Cần ngồi ở máy tính để đăng nhập. Mật khẩu không đi qua điện thoại.")), [{ t: "Mở đăng nhập trên máy tính", v: true }, { t: "Để sau", v: false, cls: "line" }]);
+    const y = await sheet("Thêm nick mới", h("div", { class: "buoc" }, h("p", { class: "muted" }, `Đặt tên cho dễ nhớ. ${C.lg ? "Màn hình đăng nhập Facebook của máy tính sẽ hiện ngay trên điện thoại này." : "Máy tính sẽ mở cửa sổ Facebook, bạn đăng nhập ở đó một lần."} Xong app tự lấy danh sách nhóm và nick hiện ở đây.`), o, C.lg ? null : h("p", { class: "small muted" }, "Muốn đăng nhập từ xa, hãy cập nhật app trên máy tính lên bản 5.17.2.")), [{ t: C.lg ? "Đăng nhập Facebook" : "Mở đăng nhập trên máy tính", v: true }, { t: "Để sau", v: false, cls: "line" }]);
     if (!y) return;
     if (!o.value.trim()) throw new Error("Hãy đặt tên cho nick.");
-    B.cho = (await link.cmd("acc_add", { name: o.value.trim() })).id; link.hi(true);
+    B.cho = (await link.cmd("acc_add", { name: o.value.trim(), remote: !!C.lg })).id; link.hi(true); if (C.lg) manDangNhap(o.value.trim());
   };
   m.replaceChildren(matMay(), ...(nicks ? [h("div", { class: "card" }, h("h2", {}, "1. Chọn nick để đăng"), nicks.length ? nk : h("p", { class: "muted" }, "App chưa có nick Facebook nào."), h("div", { id: "dn" }),
-      nay && !nay.ok ? btn("Đăng nhập lại nick này", async () => { B.cho = nay.id; await viec("acc_login", { id: nay.id }); }) : null, btn("Thêm nick mới", them, "line"))]
+      nay && !nay.ok ? btn("Đăng nhập lại nick này", async () => { B.cho = nay.id; await viec("acc_login", { id: nay.id, remote: !!C.lg }); if (C.lg) manDangNhap(nay.n); }) : null, btn("Thêm nick mới", them, "line"))]
       : [h("div", { class: "card warn" }, h("p", {}, "Muốn chọn nick và gửi ảnh từ điện thoại, hãy cập nhật app trên máy tính lên bản 5.17.1."))]),
     h("div", { class: "card" }, h("h2", {}, `${so + 1}. Chọn bài`), chips, ta, media, anh),
     h("div", { class: "card" }, h("div", { class: "row between" }, h("h2", {}, `${so + 2}. Chọn nhóm`), dem),
