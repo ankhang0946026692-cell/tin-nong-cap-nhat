@@ -1,13 +1,13 @@
 {
  "app": "fbautopost",
- "version": "5.16.1",
- "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.16.1.zip",
- "sha256": "fd6493be7f3810f7851084472e613a9ff3351ecd4439d50319ada0aeeb42fc9a",
- "size": 460006,
- "published": "2026-12-21",
+ "version": "5.18.0",
+ "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.18.0.zip",
+ "sha256": "53495e459f3bfa0535241f56b85872404d108e256110ae424eb85febaec75437",
+ "size": 493443,
+ "published": "2026-12-25",
  "changelog": [
-  "Tự cập nhật qua capnhat.hoangphucmedia.com",
-  "Tăng tiếp cận miễn phí, video vào nhóm, phân loại nhóm"
+  "Điều khiển app từ điện thoại: xem tiến độ, dừng, chạy tiếp, đăng bài kèm ảnh, thêm nick",
+  "Nhiều nick đăng cùng lúc, mỗi nick một trình duyệt riêng (bật ở mục Chiến dịch)"
  ],
- "sig": "99ce316a522b7cf0d42b0f33fe355fcf981d6be29253c8c3940454daaa18130d3933166c618865891e51c0f060e25d6bf68acf4cf5676b56a4e972f90c2b6b06"
+ "sig": "bb691f06f7130f9b7e3f2d4108c955f2c45462f02e5e41d7ed10cf858e40712fad8baee0d9be5ea3cbe83dba9f7efb486c829ec839886cc0063b6d34897e8b06"
 }
