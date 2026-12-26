@@ -200,6 +200,7 @@ section.light .box h3{color:#0b1633}
 @media(max-width:980px){.svcs{grid-template-columns:1fr}.proc{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.proc{gap:10px}.proc div{padding:16px 14px}.proc div:before{font-size:24px}.svc{padding:24px}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none}.marq .t{animation:none}}
+.vdoi{display:flex;gap:8px;margin:0 0 22px;width:100%;max-width:260px}.vdoi button{flex:1;min-height:44px;padding:8px 4px;border-radius:12px;border:1px solid #ffffff3d;background:#ffffff14;color:inherit;font-family:inherit;font-weight:600;font-size:13px;line-height:1.3;cursor:pointer}.vdoi button[aria-pressed=true]{background:#f2b632;border-color:#f2b632;color:#3a0a0a}
 </style></head>
 <body>
 <header><div class="wrap bar">
@@ -284,10 +285,11 @@ section.light .box h3{color:#0b1633}
 <div id="toast" role="status"></div>
 
 <script>
+function vdoi(b,n){const v=b.parentNode.parentNode.querySelector('video');[...b.parentNode.children].forEach(x=>x.setAttribute('aria-pressed',x==b));v.pause();v.poster='media/'+n+'.jpg';v.src='media/'+n+'.mp4';v.load();v.play().catch(()=>{})}
 /* NỘI DUNG WEB — sửa ở đây */
 const DATA={
 apps:[
-{id:'ads',name:'FB Auto Post',tag:'Facebook · Quảng cáo',logo:'media/lfb.png',vid:'fbtet',sound:1,price:'',
+{id:'ads',name:'FB Auto Post',tag:'Facebook · Quảng cáo',logo:'media/lfb.png',vid:'fbhd',vid2:'fbtet',sound:1,price:'',
  desc:'Tự động đăng bài và quản lý quảng cáo Facebook.',
  info:'Đăng bài lên nhiều nhóm, Trang và trang cá nhân theo lịch hẹn. Trợ lý AI soạn chiến dịch quảng cáo từ một câu lệnh tiếng Việt và luôn để ở trạng thái tạm dừng, chờ quý khách phê duyệt trước khi chi ngân sách. Bản mới bổ sung bộ công cụ tăng tiếp cận tự nhiên: tự trực bình luận theo mẫu, tự ẩn bình luận có số điện thoại, tìm và nhân bản bài nhiều lượt xem, giờ vàng tự động. Đăng được video vào nhóm và tự phân loại nhóm.',
  pain:'Đăng bài từng nhóm, tạo từng chiến dịch bằng tay',gain:'Soạn một lần, đăng theo lịch, nhận báo cáo trên điện thoại',
@@ -340,7 +342,7 @@ const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'
 const ic=a=>a.logo?`<img class="ic" src="${a.logo}" alt="" loading="lazy">`:`<svg class="ic" viewBox="-5 -5 34 34" aria-hidden="true"><path fill="${a.g[0]}" d="M-5-5h34v34H-5z"/><g fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${a.g[1]}</g></svg>`;
 $('#cards').innerHTML=DATA.apps.map(a=>`<a class="card" href="#app-${a.id}">${ic(a)}<span class="tag">${esc(a.tag)}</span><h3>${esc(a.name)}</h3><p>${esc(a.desc)}</p><span class="more">Xem chi tiết →</span></a>`).join('');
 $('#chi-tiet').innerHTML='<div class="lab">Chi tiết từng phần mềm</div><h2>Tính năng và hiệu quả</h2>'+DATA.apps.map((a,i)=>`<article class="prod ${i%2?'r':''}" id="app-${a.id}">
-<div class="media">${a.vid?`<div class="phone"><video src="media/${a.vid}.mp4" poster="media/${a.vid}.jpg" controls ${a.sound?'':'muted'} playsinline preload="none"></video></div>`:a.img?`<div class="phone"><img src="media/${a.img}.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>${a.poster?`<a class="pst" href="media/${a.poster}.jpg" target="_blank" rel="noopener"><img src="media/${a.poster}.jpg" alt="Áp phích ${esc(a.name)}" loading="lazy"><span>Xem áp phích</span></a>`:''}`:`<div class="noimg" style="--g:${a.g[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${a.g[1]}</svg></div>`}</div>
+<div class="media">${a.vid2?`<div class="vdoi"><button type="button" aria-pressed="true" onclick="vdoi(this,'${a.vid}')">Hướng dẫn<br>5 phút</button><button type="button" aria-pressed="false" onclick="vdoi(this,'${a.vid2}')">Xem nhanh<br>1 phút rưỡi</button></div>`:''}${a.vid?`<div class="phone"><video src="media/${a.vid}.mp4" poster="media/${a.vid}.jpg" controls ${a.sound?'':'muted'} playsinline preload="none"></video></div>`:a.img?`<div class="phone"><img src="media/${a.img}.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>${a.poster?`<a class="pst" href="media/${a.poster}.jpg" target="_blank" rel="noopener"><img src="media/${a.poster}.jpg" alt="Áp phích ${esc(a.name)}" loading="lazy"><span>Xem áp phích</span></a>`:''}`:`<div class="noimg" style="--g:${a.g[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${a.g[1]}</svg></div>`}</div>
 <div><span class="tag">${esc(a.tag)}</span><h3>${esc(a.name)}</h3><p class="desc">${esc(a.info)}</p>
 <div class="vs"><div class="a"><small>Cách làm truyền thống</small>${esc(a.pain)}</div><div class="b"><small>Với ${esc(a.name)}</small>${esc(a.gain)}</div></div>
 ${a.feats?`<div class="feats">${a.feats.map(f=>`<div><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join('')}</div>`:''}<ol class="steps">${a.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
