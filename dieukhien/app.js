@@ -333,13 +333,14 @@ async function docTin() {
     tin = o;
   } catch (e) { tin = []; }
 }
-let dangLay = false;
+let dangLay = false, henGui = 0;
 async function layKhach() {
   if (dangLay || !link) return; dangLay = true;
   const cu = link;
   try { await docTin(); kenhCo = !!(await kenh().catch(() => null)); if (link.e) { const n = S && S.lead ? S.lead.new : 0, r = await link.cmd("khach"); if (cu === link) { K = r; K.new = n; } } }
   catch (e) { if (tab === "khach" && !K) toast(e.message, true); }
   finally { dangLay = false; }
+  if (cu === link && K && K.rows.some((r) => r.send === "dang")) { clearTimeout(henGui); henGui = setTimeout(() => { if (tab === "khach") layKhach(); }, 12000); }      // đang gửi: xem lại tới khi xong
   if (cu === link && tab === "khach" && !(document.activeElement && document.activeElement.matches("main textarea, main input"))) veKhach();      // đang sửa chữ thì không vẽ lại
 }
 function khach() { veKhach(); layKhach(); }
@@ -369,7 +370,7 @@ function theBao() {
   if (Notification.permission === "denied") return the(T, p(ios ? "Thông báo đang bị chặn. Mở Cài đặt của iPhone, mục Thông báo, chọn Điều khiển FB rồi bật Cho phép thông báo." : "Thông báo đang bị chặn. Bấm biểu tượng bên trái địa chỉ trang, chọn Quyền, bật Thông báo, rồi mở lại trang."));
   if (!K) return null;
   if (!K.plan_ok) return the("Săn khách là tính năng gói Pro", p("Liên hệ Zalo 094.602.6692 để nâng gói."));
-  if (K.push && kenhCo && Notification.permission === "granted") return the("Đang báo khách về điện thoại này", p(K.notify ? `Có khách là điện thoại kêu${K.call ? `: “${K.call} ơi, có khách…”` : "."}` : "App trên máy tính đang tắt phần báo về điện thoại. Vào mục Săn khách, bấm Giờ chạy, nick, độ thưa để bật lại."),
+  if (K.push && kenhCo && Notification.permission === "granted") return K.notify ? h("div", { class: "card baogon" }, h("span", { class: "green" }, "✓ Đang báo khách về điện thoại này"), btn("Tắt", async () => { await link.cmd("khach_off"); await layKhach(); }, "line sm")) : the("Đang báo khách về điện thoại này", p("App trên máy tính đang tắt phần báo về điện thoại. Vào mục Săn khách, bấm Cài đặt để bật lại."),
     btn("Tắt báo trên điện thoại này", async () => { await link.cmd("khach_off"); await layKhach(); }, "line"));
   const m = (K.call || "").match(/^(Anh|Chị)\s+(.*)$/i);
   let xung = m ? m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : "Anh";
@@ -382,12 +383,19 @@ function theBao() {
 function theKhach(r) {
   const ta = h("textarea", { "aria-label": "Câu trả lời soạn sẵn", value: r.reply || "" }), mo = /^https:\/\/(www|m)\.facebook\.com\//.test(r.link || "");
   const chep = () => { const ok = () => toast("Đã chép câu trả lời. Dán vào ô bình luận hoặc tin nhắn."), no = () => { ta.focus(); ta.select(); toast("Chưa chép được. Hãy giữ vào ô chữ rồi chọn Sao chép.", true); }; if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(ok, no); else no(); };
-  const dat = async (st) => { await link.cmd("khach_mark", { id: r.id, status: st }); if (K) { K.rows = K.rows.map((x) => (x.id === r.id ? { ...x, status: st } : x)).filter((x) => x.status !== "skip"); } tin = tin.filter((x) => x.id !== r.id || x.d !== mays[chon].id); caches.open("khach-tin").then((c) => c.delete(`khach-tin/${mays[chon].id}.${r.id}`)).catch(() => 0); moi = ""; veKhach(); };
+  const dat = async (st) => { await link.cmd("khach_mark", { id: r.id, status: st }); if (K) { K.rows = K.rows.map((x) => (x.id === r.id ? { ...x, status: st } : x)).filter((x) => x.status !== "skip" && x.status !== "bad"); } tin = tin.filter((x) => x.id !== r.id || x.d !== mays[chon].id); caches.open("khach-tin").then((c) => c.delete(`khach-tin/${mays[chon].id}.${r.id}`)).catch(() => 0); moi = ""; veKhach(); };
+  const gui = !!(K && K.gui && r.can_send && r.status !== "done"), guiDi = async () => {
+    if (r.send === "dang") return;
+    const x = await link.cmd("khach_gui", { id: r.id, text: ta.value }); ta.blur(); toast(`Đang gửi bằng nick ${x.nick}, thường mất 1 đến 3 phút.`); await layKhach();
+  };
+  if (r.send === "dang") ta.readOnly = true;
   return h("div", { class: "card khach" + (String(r.id) === moi ? " moi" : ""), "data-id": r.id }, h("div", { class: "nhan" }, h("span", {}, r.cat_name), r.price ? h("span", { class: "gia" }, r.price) : null, (r.tags || []).map((t) => h("span", {}, t))),
-    h("p", { class: "tin" }, r.text), h("p", { class: "small muted" }, `${r.author || "Người đăng ẩn tên"} · ${r.group} · ${khi(r.ts)}`),
-    h("p", { class: "small muted" }, "Câu trả lời soạn sẵn, sửa được:"), ta,
-    mo ? h("a", { class: "btn", href: r.link, target: "_blank", rel: "noopener noreferrer", onclick: chep }, "Chép câu trả lời và mở bài") : null,
-    h("div", { class: "btns" }, r.status === "done" ? btn("Để lại sau", () => dat("new"), "line") : btn("Đã trả lời", () => dat("done"), "go"), btn("Bỏ qua", () => dat("skip"), "line")));
+    h("p", { class: "tin" }, r.text), h("p", { class: "small muted" }, `${r.author || "Người đăng ẩn tên"} · ${r.group} · ${khi(r.ts)}`), r.why ? h("p", { class: "small" }, "Vì sao app chọn: " + r.why) : null,
+    r.status === "done" ? null : h("p", { class: "small muted" }, "Câu trả lời soạn sẵn, sửa được:"), r.status === "done" ? null : ta,
+    r.send_note ? h("p", { class: "small " + (r.send === "loi" ? "red" : r.send === "xong" ? "green" : r.send === "dang" ? "amber" : "muted") }, r.send_note) : null,
+    gui ? btn(r.send === "dang" ? "Đang gửi…" : r.send === "loi" ? "Gửi lại" : "Gửi cho khách", guiDi) : null,
+    mo ? h("a", { class: "btn" + (gui || r.status === "done" ? " line" : ""), href: r.link, target: "_blank", rel: "noopener noreferrer", onclick: r.status === "done" ? null : chep }, r.status === "done" ? "Mở bài" : gui ? "Mở bài, tự trả lời" : "Chép câu trả lời và mở bài") : null,
+    h("div", { class: "btns" }, r.status === "done" ? btn("Đưa về chờ trả lời", () => dat("new"), "line") : btn("Tôi đã tự trả lời", () => dat("done"), "line"), K && K.bad ? btn("Không đúng", async () => { await dat("bad"); toast("Đã ghi nhớ. App bớt chọn bài kiểu này."); }, "line") : null, btn("Bỏ qua", () => dat("skip"), "line")));
 }
 function veKhach() {
   if (tab !== "khach") return;
@@ -395,7 +403,7 @@ function veKhach() {
   const luuTru = tin.filter((t) => t.d === id && !co.has(t.id) && (!K || String(t.id) === moi)).map((t) => ({ ...t, cat_name: t.cat, tags: t.tags ? t.tags.split(", ") : [], status: "new" }));      // máy tính tắt: xem tin đã nhận
   const rows = [...luuTru, ...(K ? K.rows : [])].sort((a, b) => (String(b.id) === moi) - (String(a.id) === moi) || b.ts - a.ts), cho = rows.filter((r) => r.status === "new" || String(r.id) === moi), xong = rows.filter((r) => !cho.includes(r)).slice(0, 10);
   const bao = theBao(), dau1 = cho.some((r) => String(r.id) === moi), ds = [];
-  if (cho.length) ds.push(h("div", { class: "sec" }, `Chưa trả lời (${cho.length})`), ...cho.map(theKhach));
+  if (cho.length) ds.push(h("div", { class: "sec" }, `Khách chờ trả lời (${cho.length})`), h("p", { class: "small muted" }, K && K.gui ? "Xem câu trả lời, sửa nếu muốn, rồi bấm Gửi. Máy tính sẽ bình luận câu đó vào bài của khách." : "App không tự nhắn khách. Bấm nút xanh để chép câu trả lời và mở bài, dán vào rồi gửi. Gửi xong, quay lại bấm “Tôi đã tự trả lời”."), ...cho.map(theKhach));
   else ds.push(h("div", { class: "card" }, h("p", { class: "muted" }, !K ? "Đang lấy danh sách khách từ máy tính…" : K.on ? "Chưa có khách mới. Có người đang cần là hiện ở đây." : "Săn khách đang tắt. Trên máy tính, vào mục Săn khách, chọn lĩnh vực rồi bật công tắc.")));
   if (xong.length) ds.push(h("div", { class: "sec" }, "Đã trả lời"), ...xong.map(theKhach));
   $("#main").replaceChildren(...[matMay(), dau1 ? null : bao, ...ds, dau1 ? bao : null].filter(Boolean)); dau();
