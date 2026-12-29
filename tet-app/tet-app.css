@@ -1,0 +1,33 @@
+/* Giao diện Tết cho 4 app cá nhân. Chỉ có tác dụng khi thẻ html có lớp "tet" (tet-app.js tự gắn theo ngày). */
+html.tet{--bg:#2f0508;--card:#5a1017e8;--in:#220306;--ink:#fff4e0;--dim:#f2d3b4;--line:#8a3a2c;--c:#f6c24c;--on:#4a0709;--do:#c4231f}
+html.tet body{background:radial-gradient(900px 600px at 80% 0,#a3161c88,transparent 60%),#2a0407}
+html.tet #buy{position:relative}
+html.tet .ph{background:var(--tet-pattern) 0 0/64px 64px,linear-gradient(180deg,#5e0a10,#3a060b 55%,#2f0508)}
+html.tet .ph:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,#5e0a10ee,#3a060bee 55%,#2f0508ee)}
+html.tet .ph:after{content:"";position:absolute;inset:0 0 auto;height:66%;z-index:-1;pointer-events:none;background:radial-gradient(75% 70% at 50% 38%,transparent 45%,#7a0e1599 80%,#7a0e15dd);-webkit-mask:linear-gradient(#000 35%,#0000);mask:linear-gradient(#000 35%,#0000)}
+html.tet .ph:not(.clear):after{opacity:0}
+html.tet h2{background:linear-gradient(180deg,#fff8e4 30%,#ffd27a);-webkit-background-clip:text;background-clip:text;color:transparent;padding-top:.12em}
+/* tên chữ vàng, vệt sáng chạy qua */
+html.tet h1{padding-top:.16em;color:#f6c552;background:linear-gradient(104deg,#fff0 42%,#fffdf0fa 50%,#fff0 58%) no-repeat,linear-gradient(180deg,#fffbe2 0%,#ffe39a 28%,#f6c24c 50%,#d8931f 66%,#c07a14 74%,#f3b93e 86%,#ffe7a6 100%);background-size:260% 100%,100% 100%;background-position:180% 0,0 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #3a0407);animation:tet-chay 4.2s cubic-bezier(.45,.05,.35,1) infinite}
+@keyframes tet-chay{0%{background-position:180% 0,0 0}60%,100%{background-position:-80% 0,0 0}}
+html.tet .btn{background:linear-gradient(180deg,#ffe08a,#f0ae2f);color:#4a0709;box-shadow:0 6px 18px #1a000466,inset 0 1px 0 #fff6d0}
+html.tet .b2{background:#7a161de8;color:#fff4e0;box-shadow:inset 0 0 0 1px #ffd27a4d}
+html.tet .ap,html.tet .card,html.tet .web,html.tet .li,html.tet .msg,html.tet .ba{background:linear-gradient(160deg,#741720f0,#4a0b11f0);box-shadow:inset 0 0 0 1px #ffd27a2e,0 8px 20px #1a000440}
+html.tet .ba div:last-child{background:linear-gradient(180deg,#ffe08a,#f0ae2f);color:#4a0709}html.tet .ba div:last-child small{color:#6b2a08}
+html.tet .st{background:#7a161d}html.tet video,html.tet .pic{background:#1c0204}
+html.tet nav,html.tet .bar{background:#3a060b}html.tet nav{border-color:#f6c24c44}
+.tet-strip,.tet-deco{display:none}
+html.tet .tet-strip{display:flex;align-items:center;justify-content:center;gap:0 10px;width:100%;min-height:44px;padding:calc(3px + env(safe-area-inset-top)) 10px 3px;white-space:nowrap;background:linear-gradient(90deg,#6e0a10,#b3141c 30%,#c4231f 50%,#b3141c 70%,#6e0a10);border-bottom:1px solid #f6c24c66}
+.tet-strip .w{flex:none;padding:0 4px;font:700 19px/1.5 "Charm",cursive;background:linear-gradient(180deg,#fffbe2,#ffd772 60%,#f6b845);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tet-strip .c{font-size:13px;color:#ffe6c4}.tet-strip .c b{color:#ffe08a;font-variant-numeric:tabular-nums}
+html.tet .tet-deco{display:block;position:absolute;height:140px;overflow:hidden;pointer-events:none;z-index:2}
+.tet-art{position:absolute;pointer-events:none}.tet-art svg{display:block;width:100%;height:auto;overflow:visible}
+.tet-dao{top:0;right:0;width:40%}
+.tet-lan{top:-6px;width:32px;transform-origin:50% 0;animation:tet-lac 4.6s ease-in-out infinite;filter:drop-shadow(0 0 10px #ff6a2a88)}.tet-lan.phu{width:24px;animation-duration:5.4s}
+@keyframes tet-lac{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+#tetSky,#tetFire{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#tetSky{z-index:3}
+#tetFire{z-index:40;background:#1a000300;transition:background .5s}#tetFire.on{background:#1a000355}
+@media(max-width:899px){html.tet section.on{display:flex;flex-direction:column}html.tet .ph{flex:1;height:auto;min-height:0}}
+@media(min-width:900px){html.tet .tet-strip{border-radius:14px;border:1px solid #f6c24c66}html.tet .ph{box-shadow:0 0 0 8px #7a161d}}
+@media(max-width:365px){html.tet .tet-strip{gap:0 4px;padding-left:4px;padding-right:4px}.tet-strip .w{font-size:15px}.tet-strip .c{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.tet-lan,html.tet h1{animation:none}html.tet h1{background-position:-80% 0,0 0}}
