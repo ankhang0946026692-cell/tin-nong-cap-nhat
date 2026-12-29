@@ -1,14 +1,16 @@
 {
  "app": "fbautopost",
- "version": "5.18.1",
- "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.18.1.zip",
- "sha256": "5e883d7ee638b5b5cf405a8ac239ac21d52f1480dae39a952dcd55f1ac813604",
- "size": 495345,
- "published": "2026-12-25",
+ "version": "5.20.9",
+ "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.20.9.zip",
+ "sha256": "bde274b8dc44dacfdf43cd101267a108f2dad3c4a94264fd9395d8ef90299e72",
+ "size": 615578,
+ "published": "2026-12-29",
  "changelog": [
-  "Bot Telegram báo về điện thoại an toàn hơn, ai đã kết nối không phải quét lại",
-  "Điều khiển app từ điện thoại: xem tiến độ, dừng, chạy tiếp, đăng bài kèm ảnh, thêm nick",
-  "Nhiều nick đăng cùng lúc (bật ở mục Chiến dịch)"
+  "Giao diện Tết Đinh Mùi 2027: áo đỏ vàng, hoa đào hoa mai, đếm ngược năm mới, pháo hoa. Tắt được trong Cài đặt",
+  "Săn khách trong nhóm (gói Pro): app tìm bài của người đang cần mua, báo ngay về điện thoại",
+  "Trả lời khách ngay trên điện thoại: có câu soạn sẵn, bấm Gửi là máy tính bình luận giúp",
+  "Một nick săn khách, một nick đăng bài, chạy cùng lúc",
+  "Từ bản này app tự cập nhật lúc rảnh, không phải tải file nữa"
  ],
- "sig": "35b378bdd74a9c2dea861c49c867ec36e450d8be43251072c547b67b18bab0f71632f1eab967b03d79c69ae4cd6d4760e1f172b8c95e3e01934c02aa19c90b04"
+ "sig": "3c4edc5a1812e4f721c4a04ef7e87a48d26bb1fdebbcb6e4e5d29dacffbfd97eb6852fcacdd6dd12e6de91967b898c2a92f6db39c6f8a5fff57e0c5daef1d905"
 }
