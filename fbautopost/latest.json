@@ -1,16 +1,15 @@
 {
  "app": "fbautopost",
- "version": "5.20.9",
- "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.20.9.zip",
- "sha256": "bde274b8dc44dacfdf43cd101267a108f2dad3c4a94264fd9395d8ef90299e72",
- "size": 615578,
- "published": "2026-12-29",
+ "version": "5.20.10",
+ "zip": "https://capnhat.hoangphucmedia.com/fbautopost/FB_AUTO_POST_5.20.10.zip",
+ "sha256": "4935c04cc758391da10bb367244aff4f02a7b9db7f819296d90db94837d7fb04",
+ "size": 623996,
+ "published": "2026-12-31",
  "changelog": [
-  "Giao diện Tết Đinh Mùi 2027: áo đỏ vàng, hoa đào hoa mai, đếm ngược năm mới, pháo hoa. Tắt được trong Cài đặt",
-  "Săn khách trong nhóm (gói Pro): app tìm bài của người đang cần mua, báo ngay về điện thoại",
-  "Trả lời khách ngay trên điện thoại: có câu soạn sẵn, bấm Gửi là máy tính bình luận giúp",
-  "Một nick săn khách, một nick đăng bài, chạy cùng lúc",
-  "Từ bản này app tự cập nhật lúc rảnh, không phải tải file nữa"
+  "Bài đăng và bình luận không còn tự dính thẻ Trang của người khác, giữ đúng chỗ xuống dòng",
+  "App đọc lại chữ trước khi bấm Đăng, sai thì dừng lại, không đăng",
+  "Bình luận nhiều dòng gửi thành một bình luận",
+  "Mở lại app là hiện đúng bản đang chạy, không còn báo có cửa sổ khác"
  ],
- "sig": "3c4edc5a1812e4f721c4a04ef7e87a48d26bb1fdebbcb6e4e5d29dacffbfd97eb6852fcacdd6dd12e6de91967b898c2a92f6db39c6f8a5fff57e0c5daef1d905"
+ "sig": "f1e1d4400b908edb86920c4eff20948b0f3e224234d6ab48e073cd7b6f43bc8806248767c4c15364b83c2a1498d4ac2b93615016966b74620fd0d77a76e47807"
 }
